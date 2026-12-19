@@ -55,14 +55,14 @@ test("Inventory order: Sort stores the sorted ids and the overlay receives the o
   assert.equal(applyInventoryOrder(items(["a", "b"]), sorted.map(i => i.id)).length, 2);
 });
 
-test("Ver 1.1.69: visible badge, meta and roadmap are in sync", () => {
+test("Ver 1.1.70: visible badge, meta and roadmap are in sync", () => {
   const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
-  assert.match(read("src/data/styles.js"), /content: "Ver 1\.1\.69"/);
-  assert.match(read("head.html"), /name="application-version" content="1\.1\.69"/);
+  assert.match(read("src/data/styles.js"), /content: "Ver 1\.1\.70"/);
+  assert.match(read("head.html"), /name="application-version" content="1\.1\.70"/);
   // Generated index.html is checked after node build.js by the Frontend Production workflow.
   // The main-branch build job commits that generated output before Battle Core parity runs.
   // Keep this source/version assertion aligned with the production build marker.
-  assert.match(read("docs/ACTIVE-DEVELOPMENT-ROADMAP-V3.md"), /Visible game version\s+Ver 1\.1\.69/);
+  assert.match(read("docs/ACTIVE-DEVELOPMENT-ROADMAP-V3.md"), /Visible game version\s+Ver 1\.1\.70/);
 });
 
 
@@ -148,4 +148,26 @@ test("Blacksmith V2.3: compact workbench, small detail icon with full-width opti
   assert.match(styles, /\.md-blacksmith-detail-rows \{ display:contents; \}/);
   assert.match(styles, /\.md-blacksmith-detail-rows \.md-blacksmith-options \{ grid-column:1 \/ -1/);
   assert.match(styles, /\.md-blacksmith-unique \{ grid-column:1 \/ -1/);
+});
+
+test("Blacksmith V2.4: rarity-only name box, lock as checkbox, and an option-odds popup built from the V2 rules", () => {
+  const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+  const page = read("src/ui/blacksmith.js");
+  const styles = read("src/data/styles.js");
+  // Name box shows rarity only (no enchant/stat text).
+  const nameAt = page.indexOf('className:"md-blacksmith-detail-name"');
+  assert.ok(nameAt > 0);
+  const nameChunk = page.slice(nameAt, page.indexOf("renderOptions(detailTarget)", nameAt));
+  assert.doesNotMatch(nameChunk, /itemStatText/);
+  assert.match(nameChunk, /RARITY_LABEL\[detailTarget\.rarity\]\|\|detailTarget\.rarity\)/);
+  // Lock is a checkbox at the end of the row; no lock-glyph prefix and no locked highlight class on rows.
+  assert.match(page, /className:"md-blacksmith-lock"[\s\S]*?type:"checkbox",checked:!!s\.locked/);
+  assert.doesNotMatch(page, /\$\{s\.locked\?"\\u{1F512} ":""\}|md-blacksmith-option \$\{s\?\.locked/);
+  assert.ok(page.includes("onToggleLock(it.id,i)"));
+  // Odds popup reads the shared V2 rules (OPTION_DEFS weights + slot pool); Reroll keeps the type, only values change.
+  assert.match(page, /ENHANCEMENT_V2\.validEmpowerPool\(it\.type\)/);
+  assert.match(page, /ENHANCEMENT_V2\.OPTION_DEFS\[key\]/);
+  assert.match(page, /def\.weights\[n\]/);
+  assert.match(page, /md-blacksmith-info-btn/);
+  assert.match(styles, /\.md-blacksmith-lock input \{ width:20px; height:20px/);
 });
