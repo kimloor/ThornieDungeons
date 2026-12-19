@@ -2354,7 +2354,7 @@ function ThornieDungeons() {
     persistItems(inventoryRef.current, equippedRef.current, inventoryOverflowRef.current);
     const flushed = await persistenceRef.current.flush(context, { retryFailed: true });
     if (!flushed) return { ok: false, message: "บันทึกสถานะก่อนทำรายการไม่สำเร็จ กรุณาลองใหม่" };
-    const requestKey = `${mutation.type}:${itemId}:${Number(mutation.expectedVersion) || 0}:${Number(mutation.slotIndex) || 0}:${mutation.useProtectionStone === true ? 1 : 0}`;
+    const requestKey = `${mutation.type}:${itemId}:${Number(mutation.expectedVersion) || 0}:${Number(mutation.slotIndex) || 0}:${mutation.useProtectionStone === true ? 1 : 0}:${Array.isArray(mutation.lockedIndices) ? mutation.lockedIndices.join(".") : ""}`;
     const requestId = blacksmithRequestRef.current.get(requestKey) || blacksmithRequestId(mutation.type, itemId);
     blacksmithRequestRef.current.set(requestKey, requestId);
     const characterId = save.characterId;
@@ -2436,14 +2436,14 @@ function ThornieDungeons() {
     if (ENHANCEMENT_V2.isV2Item(found.item)) return mutateV2Blacksmith(itemId, { type: "empower_lock", slotIndex, expectedVersion: Number(found.item.blacksmithVersion) || 0 });
     return mutateLegacyBlacksmith(itemId, { type: "empower_lock", slotIndex });
   }
-  function rerollEmpowerItem(itemId) {
+  function rerollEmpowerItem(itemId, lockedIndices) {
     const found = findItemAndLocation(itemId);
     if (!found) return {
       ok: false,
       message: "ไม่พบไอเทม"
     };
     const it = found.item;
-    if (ENHANCEMENT_V2.isV2Item(it)) return mutateV2Blacksmith(itemId, { type: "empower_reroll", expectedVersion: Number(it.blacksmithVersion) || 0 });
+    if (ENHANCEMENT_V2.isV2Item(it)) return mutateV2Blacksmith(itemId, { type: "empower_reroll", expectedVersion: Number(it.blacksmithVersion) || 0, ...(Array.isArray(lockedIndices) ? { lockedIndices: lockedIndices.map(Number) } : {}) });
     const slots = it.empowerSlots || [];
     const filled = slots.filter(Boolean);
     if (!filled.length) return {

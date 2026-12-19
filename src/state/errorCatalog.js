@@ -53,7 +53,7 @@ const ERROR_KIND_BY_CODE = Object.freeze({
   operation_request_conflict: "conflict",
   salvage_conflict: "conflict",
   stamina_conflict: "conflict",
-  // validation (61)
+  // validation (62)
   battle_result_too_large: "validation",
   checkpoint_too_large: "validation",
   invalid_arena_setup: "validation",
@@ -69,6 +69,7 @@ const ERROR_KIND_BY_CODE = Object.freeze({
   invalid_empower_cost: "validation",
   invalid_empower_item_type: "validation",
   invalid_empower_slot: "validation",
+  invalid_locked_indices: "validation",
   invalid_equip_slot: "validation",
   invalid_guild_name: "validation",
   invalid_inventory_slot: "validation",

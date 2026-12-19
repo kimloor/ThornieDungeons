@@ -55,14 +55,14 @@ test("Inventory order: Sort stores the sorted ids and the overlay receives the o
   assert.equal(applyInventoryOrder(items(["a", "b"]), sorted.map(i => i.id)).length, 2);
 });
 
-test("Ver 1.1.70: visible badge, meta and roadmap are in sync", () => {
+test("Ver 1.1.71: visible badge, meta and roadmap are in sync", () => {
   const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
-  assert.match(read("src/data/styles.js"), /content: "Ver 1\.1\.70"/);
-  assert.match(read("head.html"), /name="application-version" content="1\.1\.70"/);
+  assert.match(read("src/data/styles.js"), /content: "Ver 1\.1\.71"/);
+  assert.match(read("head.html"), /name="application-version" content="1\.1\.71"/);
   // Generated index.html is checked after node build.js by the Frontend Production workflow.
   // The main-branch build job commits that generated output before Battle Core parity runs.
   // Keep this source/version assertion aligned with the production build marker.
-  assert.match(read("docs/ACTIVE-DEVELOPMENT-ROADMAP-V3.md"), /Visible game version\s+Ver 1\.1\.70/);
+  assert.match(read("docs/ACTIVE-DEVELOPMENT-ROADMAP-V3.md"), /Visible game version\s+Ver 1\.1\.71/);
 });
 
 
@@ -101,7 +101,7 @@ test("Blacksmith V2.1 matches the reference layout: Enchant left / Refine right,
   assert.doesNotMatch(page, /md-blacksmith-kicker|THE ROYAL FORGE|md-blacksmith-gear-slot/);
   assert.doesNotMatch(page, /md-blacksmith-header-art/);
   // Presentation-only: handlers and server-authoritative callbacks are untouched.
-  for (const h of ["onEnhance(detailTarget.id,useProtectionStone)", "onEmpower(detailTarget.id)", "onReroll(detailTarget.id)", "onToggleLock(it.id,i)"]) assert.ok(page.includes(h), h);
+  for (const h of ["onEnhance(detailTarget.id,useProtectionStone)", "onEmpower(detailTarget.id)", "onReroll(detailTarget.id,isV2?lockedIdx:undefined)", "onToggleLock(it.id,i)"]) assert.ok(page.includes(h), h);
   // CSS: Forge ~62% / Gear ~38%, art hooks for future assets, square gear cells.
   assert.match(styles, /\.md-blacksmith-workbench \{ grid-template-columns:minmax\(0,1\.6fr\) minmax\(0,1fr\)/);
   assert.match(styles, /--bs-forge-art:none;/);
@@ -161,7 +161,7 @@ test("Blacksmith V2.4: rarity-only name box, lock as checkbox, and an option-odd
   assert.doesNotMatch(nameChunk, /itemStatText/);
   assert.match(nameChunk, /RARITY_LABEL\[detailTarget\.rarity\]\|\|detailTarget\.rarity\)/);
   // Lock is a checkbox at the end of the row; no lock-glyph prefix and no locked highlight class on rows.
-  assert.match(page, /className:"md-blacksmith-lock"[\s\S]*?type:"checkbox",checked:!!s\.locked/);
+  assert.match(page, /className:`md-blacksmith-lock\$\{lockedNow\?" on":""\}`[\s\S]*?type:"checkbox",checked:lockedNow/);
   assert.doesNotMatch(page, /\$\{s\.locked\?"\\u{1F512} ":""\}|md-blacksmith-option \$\{s\?\.locked/);
   assert.ok(page.includes("onToggleLock(it.id,i)"));
   // Odds popup reads the shared V2 rules (OPTION_DEFS weights + slot pool); Reroll keeps the type, only values change.
@@ -170,4 +170,27 @@ test("Blacksmith V2.4: rarity-only name box, lock as checkbox, and an option-odd
   assert.match(page, /def\.weights\[n\]/);
   assert.match(page, /md-blacksmith-info-btn/);
   assert.match(styles, /\.md-blacksmith-lock input \{ width:20px; height:20px/);
+});
+
+test("Blacksmith V2.5: V2 locks are local (no server call per tick), shown as a padlock, reset on selection and sent with Reroll", () => {
+  const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+  const page = read("src/ui/blacksmith.js");
+  const app = read("src/ui/App.js");
+  const styles = read("src/data/styles.js");
+  // Local lock state, empty by default and cleared on every selection.
+  assert.match(page, /\[lockedSlots,setLockedSlots\]=useState\(\[\]\)/);
+  assert.match(page, /const chooseEquipped=slot=>\{[^}]*setLockedSlots\(\[\]\)/);
+  // V2 ticks only touch local state; the server toggle is kept for legacy items only.
+  assert.match(page, /toggleLock=async\(it,i,v2\)=>\{if\(v2\)\{setLockedSlots\(/);
+  assert.match(page, /if\(busy\)return;const r=await Promise\.resolve\(onToggleLock\(it\.id,i\)\)/);
+  // Padlock replaces the text label; the last unlocked slot cannot be ticked.
+  assert.match(page, /md-blacksmith-lock-icon[^)]*\},lockedNow\?"\\u{1F512}":""|md-blacksmith-lock-icon[^)]*\},lockedNow\?"[^"]+":""/);
+  assert.doesNotMatch(page, /"ล็อก"\)/);
+  assert.match(page, /lockFull=v2&&!lockedNow&&lockedIdx\.length>=opts\.filter\(Boolean\)\.length-1/);
+  // Reroll cost/availability use the local lock count and the list goes to the server with the Reroll.
+  assert.match(page, /locked=isV2\?lockedIdx\.length:filled\.filter\(s=>s\.locked\)\.length/);
+  assert.match(app, /function rerollEmpowerItem\(itemId, lockedIndices\)/);
+  assert.match(app, /type: "empower_reroll", expectedVersion: Number\(it\.blacksmithVersion\) \|\| 0, \.\.\.\(Array\.isArray\(lockedIndices\)/);
+  assert.match(app, /mutation\.lockedIndices\.join\("\."\)/);
+  assert.match(styles, /\.md-blacksmith-lock-icon \{ display:inline-block; width:18px/);
 });
