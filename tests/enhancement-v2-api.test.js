@@ -893,3 +893,49 @@ test("concurrent duplicate W4 crafting spends materials and Gold exactly once", 
   assert.equal(context.db.raw.prepare("SELECT gold FROM characters WHERE character_id = ?").get(context.characterId).gold, 97500);
   assert.equal(JSON.parse(context.db.raw.prepare("SELECT extra_json FROM items WHERE item_id = 'w4-water-stack'").get().extra_json).quantity, 5);
 });
+
+test("Reroll honours request-scoped lockedIndices, validates them, and never persists locks", async () => {
+  const context = await setup();
+  seedV2(context.db, context.playerId, context.characterId);
+  context.setRolls([0, 0, .21, .99, .5, .5]);
+  for (const id of ["open-a", "open-b", "open-c"]) await mutate(context, id, { type: "empower_open" });
+  const before = state(context).extra.empowerSlots;
+  assert.equal(before.filter(Boolean).length, 3);
+  // A lock stored by an older client is ignored once the client sends its own list.
+  await mutate(context, "legacy-lock", { type: "empower_lock", slotIndex: 2 });
+  assert.equal(state(context).extra.empowerSlots[2].locked, true);
+  const gold0 = state(context).character.gold, mana0 = state(context).junk.manaOre;
+  context.setRolls([0, 0]);
+  const rerolled = await mutate(context, "client-locks", { type: "empower_reroll", lockedIndices: [0] });
+  assert.equal(rerolled.body.ok, true);
+  assert.deepEqual({ filled: rerolled.body.mutation.filledCount, locked: rerolled.body.mutation.lockedCount, gold: rerolled.body.mutation.cost.gold }, { filled: 3, locked: 1, gold: 112 });
+  let current = state(context);
+  assert.equal(current.extra.empowerSlots[0].value, before[0].value);
+  assert.notEqual(current.extra.empowerSlots[1].value, before[1].value);
+  assert.notEqual(current.extra.empowerSlots[2].value, before[2].value);
+  assert.equal(current.extra.empowerSlots[1].key, before[1].key);
+  assert.equal(current.extra.empowerSlots.filter(Boolean).every(slot => slot.locked === false), true);
+  assert.deepEqual({ gold: gold0 - current.character.gold, mana: mana0 - current.junk.manaOre }, { gold: 112, mana: 1 });
+
+  // Invalid lists consume nothing and change nothing.
+  const snapshot = state(context);
+  const invalidLists = [[5], [-1], [1.5], ["x"], [3], [0, 0, 0, 0, 0]];
+  for (const [index, lockedIndices] of invalidLists.entries()) {
+    const bad = await mutate(context, `bad-${index}`, { type: "empower_reroll", lockedIndices });
+    assert.equal(bad.body.error, "invalid_locked_indices", JSON.stringify(lockedIndices));
+  }
+  const allLocked = await mutate(context, "all-locked", { type: "empower_reroll", lockedIndices: [0, 1, 2] });
+  assert.equal(allLocked.body.error, "all_empower_slots_locked");
+  const unchanged = state(context);
+  assert.deepEqual({ gold: unchanged.character.gold, mana: unchanged.junk.manaOre, slots: unchanged.extra.empowerSlots, version: unchanged.extra.blacksmithVersion },
+    { gold: snapshot.character.gold, mana: snapshot.junk.manaOre, slots: snapshot.extra.empowerSlots, version: snapshot.extra.blacksmithVersion });
+
+  // An empty list rerolls every filled slot at the unlocked price; duplicates collapse into one lock.
+  context.setRolls([.99, .99, .99]);
+  const everything = await mutate(context, "no-locks", { type: "empower_reroll", lockedIndices: [] });
+  assert.deepEqual({ locked: everything.body.mutation.lockedCount, gold: everything.body.mutation.cost.gold }, { locked: 0, gold: 70 });
+  const duplicate = await mutate(context, "dup-locks", { type: "empower_reroll", lockedIndices: [1, 1] });
+  assert.deepEqual({ locked: duplicate.body.mutation.lockedCount, gold: duplicate.body.mutation.cost.gold }, { locked: 1, gold: 112 });
+  current = state(context);
+  assert.equal(current.extra.empowerSlots.filter(Boolean).every(slot => slot.locked === false), true);
+});
