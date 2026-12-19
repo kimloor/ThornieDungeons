@@ -128,3 +128,16 @@ Owner feedback on Ver 1.1.69 (presentation only; same non-change rules as §10):
 - Each filled Option row shows its possible value range (e.g. `2–4%`).
 - An **ⓘ button** in the name box opens a popup built from the shared V2 rules (`ENHANCEMENT_V2.OPTION_DEFS` weights and `validEmpowerPool(item.type)`): the current options with each value's chance, and the option types a newly opened Enchant slot can roll (equal chance per type).
 - Behaviour note surfaced by this work (verified in the Worker, `rerollEmpowerOptionValue`): **Reroll keeps every option's type and re-rolls only its value** (locked options are untouched). New option types appear only when Enchant opens an empty slot.
+
+## 14. Request-scoped Reroll locks — server contract (2026-11-24, Worker only)
+
+Why: every lock tick was a full authoritative `empower_lock` mutation (flush of pending snapshots, receipt, version bump, D1 batch, and a re-read of the character's items), which made ticking slow and caused "busy" errors when ticking quickly. Locks are a per-selection convenience, not game state worth persisting.
+
+Contract (V2 items only; backward compatible):
+- `mutateV2Blacksmith` with `mutation.type = "empower_reroll"` accepts an optional `lockedIndices` array (slot indices to keep).
+- When present it is authoritative: every index must be an integer inside the item's slot range that points at a filled slot, otherwise `400 invalid_locked_indices` and nothing is consumed. Duplicates collapse. The server derives `lockedCount` and the Reroll cost itself (`empowerRerollCost`), still rejects "all filled slots locked" (`all_empower_slots_locked`), and ignores any lock flags stored on the item.
+- After a Reroll made with `lockedIndices`, every slot is stored with `locked:false` (locks are never persisted from this path).
+- When absent (older clients) the stored per-slot `locked` flags are used exactly as before, and the `empower_lock` action stays available.
+- No cost, rate, option-pool or economy change.
+
+Rollout order (important): deploy this Worker change first; only then ship the client that sends `lockedIndices` (a client that sends it to an older Worker would reroll locked slots).
