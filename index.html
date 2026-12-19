@@ -13,7 +13,7 @@ Run `node build.js` after source changes. index.html is the single generated app
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="application-version" content="1.1.68" />
+<meta name="application-version" content="1.1.69" />
 <title>ThornieDungeons</title>
 <meta name="theme-color" content="#1B1233" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -203,7 +203,7 @@ const STYLE = `
 .md-root * { box-sizing: border-box; }
 /* Visible build badge: bump patch version for each user-visible runtime fix. */
 body::after {
-  content: "Ver 1.1.68";
+  content: "Ver 1.1.69";
   position: fixed;
   top: calc(4px + var(--safe-top-eff));
   left: 50%;
@@ -3491,15 +3491,12 @@ body > .md-inv2-detail-layer .md-inv2-detail {
  .md-blacksmith-detail-body { max-height:calc(min(38dvh,290px) - 48px); }
 }
 
-/* Blacksmith V2.1: reference-matched layout (Ver 1.1.67). --bs-forge-art / --bs-header-art are art hooks: set them to approved image URLs when the assets land; until then CSS shapes stand in. Presentation only. */
-.md-blacksmith-page { --bs-gold-edge:#d9a441; --bs-gold-hi:#ffe08a; --bs-panel-bg:linear-gradient(180deg,rgba(33,21,52,.98),rgba(13,9,25,.99)); --bs-glow-purple:rgba(150,92,255,.5); --bs-glow-gold:rgba(255,190,80,.45); --bs-forge-art:none; --bs-header-art:none; gap:8px; }
-.md-blacksmith-header { position:relative; grid-template-columns:44px minmax(0,1fr) 64px; gap:8px; min-height:48px; padding-bottom:8px; }
+/* Blacksmith V2.1: reference-matched layout (Ver 1.1.67). --bs-forge-art is the art hook: set it to the approved Forge image URL when the asset lands; until then CSS shapes stand in. Presentation only. */
+.md-blacksmith-page { --bs-gold-edge:#d9a441; --bs-gold-hi:#ffe08a; --bs-panel-bg:linear-gradient(180deg,rgba(33,21,52,.98),rgba(13,9,25,.99)); --bs-glow-purple:rgba(150,92,255,.5); --bs-glow-gold:rgba(255,190,80,.45); --bs-forge-art:none; gap:8px; }
+.md-blacksmith-header { position:relative; grid-template-columns:44px minmax(0,1fr); gap:8px; min-height:48px; padding-bottom:8px; }
 .md-blacksmith-header::after { content:""; position:absolute; left:4%; right:4%; bottom:0; height:1px; background:linear-gradient(90deg,transparent,rgba(217,164,65,.75),transparent); }
 .md-blacksmith-heading { min-height:0; padding:0 4px; align-items:flex-start; border:0; background:none; box-shadow:none; text-align:left; }
 .md-blacksmith-heading h1 { font-size:22px; letter-spacing:.1em; }
-.md-blacksmith-header-art { position:relative; width:64px; height:40px; background-image:var(--bs-header-art); background-size:contain; background-position:center; background-repeat:no-repeat; }
-.md-blacksmith-header-art::before { content:""; position:absolute; left:10px; right:10px; bottom:6px; height:14px; border-radius:3px 3px 8px 8px; background:linear-gradient(180deg,#6b5a8e,#2a1f45); box-shadow:0 0 14px var(--bs-glow-purple),0 -6px 12px var(--bs-glow-gold); }
-.md-blacksmith-header-art::after { content:""; position:absolute; left:28px; top:4px; width:8px; height:8px; border-radius:2px; background:var(--bs-gold-hi); box-shadow:0 0 10px var(--bs-gold-edge); transform:rotate(45deg); }
 .md-blacksmith-workbench { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:8px; }
 .md-blacksmith-forge { justify-content:flex-end; padding-bottom:8px; border:2px solid var(--bs-gold-edge); border-radius:12px; background:var(--bs-forge-art) center/cover no-repeat,radial-gradient(ellipse at 26% 60%,rgba(255,120,30,.5),transparent 38%),radial-gradient(ellipse at 50% 100%,rgba(255,150,50,.5),transparent 55%),linear-gradient(180deg,#1a0f22 0%,#2a1218 55%,#4a1c10 100%); box-shadow:inset 0 0 28px rgba(0,0,0,.6),0 0 12px rgba(217,164,65,.25); }
 .md-blacksmith-forge::after { content:""; position:absolute; inset:4px; z-index:3; pointer-events:none; border-radius:8px; background:linear-gradient(var(--bs-gold-edge),var(--bs-gold-edge)) top left/14px 2px no-repeat,linear-gradient(var(--bs-gold-edge),var(--bs-gold-edge)) top left/2px 14px no-repeat,linear-gradient(var(--bs-gold-edge),var(--bs-gold-edge)) top right/14px 2px no-repeat,linear-gradient(var(--bs-gold-edge),var(--bs-gold-edge)) top right/2px 14px no-repeat,linear-gradient(var(--bs-gold-edge),var(--bs-gold-edge)) bottom left/14px 2px no-repeat,linear-gradient(var(--bs-gold-edge),var(--bs-gold-edge)) bottom left/2px 14px no-repeat,linear-gradient(var(--bs-gold-edge),var(--bs-gold-edge)) bottom right/14px 2px no-repeat,linear-gradient(var(--bs-gold-edge),var(--bs-gold-edge)) bottom right/2px 14px no-repeat; }
@@ -3512,11 +3509,11 @@ body > .md-inv2-detail-layer .md-inv2-detail {
 .md-blacksmith-forge-subtitle { margin-top:6px; }
 .md-blacksmith-equipped { padding:6px; border:2px solid var(--bs-gold-edge); border-radius:12px; background:var(--bs-panel-bg); }
 .md-blacksmith-section-title { justify-content:center; padding:4px 6px; border:1px solid rgba(217,164,65,.6); border-radius:8px; background:linear-gradient(180deg,rgba(120,84,30,.5),rgba(40,26,10,.6)); font-size:10px; letter-spacing:.12em; text-align:center; }
-.md-blacksmith-gear-grid { gap:6px; }
-.md-blacksmith-gear-cell { aspect-ratio:1/1; min-height:0; padding:3px 3px 2px; justify-content:space-between; border-width:2px; border-radius:10px; }
+.md-blacksmith-gear-grid { gap:5px; }
+.md-blacksmith-gear-cell { height:42px; min-height:0; padding:2px 3px 1px; justify-content:space-between; border-width:2px; border-radius:10px; }
 .md-blacksmith-gear-icon { flex:1 1 auto; width:100%; height:auto; min-height:0; background:transparent; }
-.md-blacksmith-gear-icon img { width:min(100%,34px); height:100%; max-height:34px; object-fit:contain; }
-.md-blacksmith-gear-icon .md-game-icon { max-width:34px; max-height:34px; }
+.md-blacksmith-gear-icon img { width:min(100%,26px); height:100%; max-height:26px; object-fit:contain; }
+.md-blacksmith-gear-icon .md-game-icon { max-width:26px; max-height:26px; }
 .md-blacksmith-gear-level { top:2px; right:3px; padding:0 3px; border-radius:6px; background:rgba(0,0,0,.6); }
 .md-blacksmith-detail { border:2px solid var(--bs-gold-edge); border-radius:12px; background:var(--bs-panel-bg); }
 .md-blacksmith-detail.collapsed { max-height:44px; }
@@ -3543,21 +3540,21 @@ body > .md-inv2-detail-layer .md-inv2-detail {
 .md-blacksmith-action-text { display:flex; flex-direction:column; align-items:flex-start; min-width:0; text-align:left; }
 /* Blacksmith V2.2 (Ver 1.1.68): scroll region is separate from actions + dock so buttons never sit under the nav bar; wireframe-style detail panel; result popup. */
 .md-blacksmith-page { overflow:hidden; }
-.md-blacksmith-workbench { height:min(38dvh,300px); max-height:min(38dvh,300px); }
+.md-blacksmith-workbench { height:186px; max-height:186px; }
 .md-blacksmith-scroll { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
 .md-blacksmith-scroll::-webkit-scrollbar { display:none; }
 .md-blacksmith-page>.md-hub-dock { position:static; margin-top:0; }
-.md-blacksmith-detail-layout { display:grid; grid-template-columns:86px minmax(0,1fr); gap:10px; align-items:stretch; margin:8px 0; }
-.md-blacksmith-detail-icon { display:grid; place-items:center; min-height:120px; border:2px solid rgba(217,164,65,.8); border-radius:10px; background:rgba(0,0,0,.28); }
-.md-blacksmith-detail-icon .md-game-icon,.md-blacksmith-detail-icon img { width:60px; height:60px; object-fit:contain; }
+.md-blacksmith-detail-layout { display:grid; grid-template-columns:84px minmax(0,1fr); gap:7px 10px; align-items:center; margin:8px 0; }
+.md-blacksmith-detail-icon { display:grid; place-items:center; width:84px; height:76px; min-height:0; border:2px solid rgba(217,164,65,.8); border-radius:10px; background:rgba(0,0,0,.28); }
+.md-blacksmith-detail-icon .md-game-icon,.md-blacksmith-detail-icon img { width:52px; height:52px; object-fit:contain; }
 .md-blacksmith-detail-icon.placeholder,.md-blacksmith-detail-name.placeholder { border-style:dashed; opacity:.55; }
-.md-blacksmith-detail-rows { display:flex; flex-direction:column; gap:5px; min-width:0; }
-.md-blacksmith-detail-name { align-self:flex-start; min-width:58%; max-width:100%; padding:4px 10px; border:2px solid rgba(217,164,65,.8); border-radius:7px; background:rgba(0,0,0,.28); }
+.md-blacksmith-detail-rows { display:contents; }
+.md-blacksmith-detail-name { grid-column:2; align-self:center; min-width:0; max-width:100%; padding:4px 10px; border:2px solid rgba(217,164,65,.8); border-radius:7px; background:rgba(0,0,0,.28); }
 .md-blacksmith-detail-name strong { display:block; overflow:hidden; color:var(--ink); font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
 .md-blacksmith-detail-name small { display:block; overflow:hidden; color:var(--ink-soft); font-size:8px; text-overflow:ellipsis; white-space:nowrap; }
-.md-blacksmith-detail-rows .md-blacksmith-options { margin:0; gap:5px; }
-.md-blacksmith-detail-rows .md-blacksmith-option { min-height:28px; padding:4px 8px; border-width:2px; }
-.md-blacksmith-unique { min-height:28px; padding:5px 8px; border:2px solid rgba(217,164,65,.8); border-radius:7px; background:rgba(0,0,0,.28); color:#ffe098; font-size:9px; font-weight:800; overflow-wrap:anywhere; }
+.md-blacksmith-detail-rows .md-blacksmith-options { grid-column:1 / -1; margin:0; gap:6px; }
+.md-blacksmith-detail-rows .md-blacksmith-option { min-height:36px; padding:6px 12px; border-width:2px; font-size:11px; }
+.md-blacksmith-unique { grid-column:1 / -1; min-height:36px; padding:8px 12px; border:2px solid rgba(217,164,65,.8); border-radius:7px; background:rgba(0,0,0,.28); color:#ffe098; font-size:11px; font-weight:800; overflow-wrap:anywhere; }
 .md-blacksmith-unique.none { border-style:dashed; color:var(--ink-soft); opacity:.55; }
 .md-blacksmith-result { padding:20px 18px 16px; text-align:center; }
 .md-blacksmith-result h3 { margin:0 0 6px; font-size:21px; }
@@ -3569,7 +3566,6 @@ body > .md-inv2-detail-layer .md-inv2-detail {
 .md-blacksmith-result-msg { margin:0; color:var(--ink); font-size:12px; line-height:1.4; }
 @media(max-height:800px) {
  .md-blacksmith-page { gap:6px; padding-top:6px; }
- .md-blacksmith-workbench { height:min(34dvh,240px); max-height:min(34dvh,240px); }
  .md-blacksmith-actions button { min-height:46px; }
 }
 
@@ -8494,16 +8490,17 @@ const INFO_CENTER = {
   // Newest first. Ranges group closely related patch versions. Versions before 1.0.7 have no verifiable record.
   announcements: {
     latest: {
-      version: "1.1.68", date: "2026-11-24", title: "ปรับหน้า Blacksmith รอบสอง",
+      version: "1.1.69", date: "2026-11-24", title: "ปรับหน้า Blacksmith ให้กระชับขึ้น",
       items: [
-        "ปุ่มย้อนกลับใช้แบบเดียวกับหน้าอื่นทั้งเกม",
-        "รายละเอียดอุปกรณ์จัดใหม่: ไอคอนใหญ่ด้านซ้าย ชื่อ+ระดับ ช่อง Option และ Unique detail ด้านขวา",
-        "ปุ่ม Enchant/Refine อยู่เหนือแถบเมนูเสมอ ไม่ถูกบังเมื่อเลื่อนหน้า",
-        "ผล Refine/Enchant/Reroll แสดงเป็น pop-up แทนข้อความแทรกในหน้า",
-        "ลดขนาดไอคอนในช่อง Equipped Gear ลงเล็กน้อย"
+        "ย่อพื้นที่โรงตีเหล็กและช่อง Equipped Gear ให้เล็กลง เห็นรายละเอียดอุปกรณ์ได้มากขึ้น",
+        "รายละเอียดอุปกรณ์: ไอคอนเล็กลง ช่อง Option และ Unique detail กว้างเต็มแถว",
+        "แก้ชื่อรายการที่แสดงระดับซ้ำ (เช่น +6 +6)",
+        "เอาแถบจำนวนทรัพยากรด้านล่างออก และเอาช่องภาพประดับมุมขวาบนออก"
       ]
     },
     history: [
+      { version: "1.1.68", date: "2026-11-24", title: "ปรับหน้า Blacksmith รอบสอง",
+        items: ["ปุ่มย้อนกลับใช้แบบเดียวกับหน้าอื่นทั้งเกม", "รายละเอียดอุปกรณ์จัดใหม่: ไอคอนใหญ่ด้านซ้าย ชื่อ+ระดับ ช่อง Option และ Unique detail ด้านขวา", "ปุ่ม Enchant/Refine อยู่เหนือแถบเมนูเสมอ ไม่ถูกบังเมื่อเลื่อนหน้า", "ผล Refine/Enchant/Reroll แสดงเป็น pop-up แทนข้อความแทรกในหน้า", "ลดขนาดไอคอนในช่อง Equipped Gear ลงเล็กน้อย"] },
       { version: "1.1.67", date: "2026-11-24", title: "ปรับหน้า Blacksmith ให้ใกล้ภาพต้นแบบ",
         items: ["จัดหน้า Blacksmith ใหม่: โรงตีเหล็กใหญ่ขึ้นทางซ้าย อุปกรณ์ที่สวมใส่อยู่ทางขวาเป็นช่องไอคอนใหญ่ ดูง่ายขึ้น", "ปุ่ม Enchant (ม่วง) อยู่ซ้าย ปุ่ม Refine (ทอง) อยู่ขวา และแสดงตลอดแม้ยังไม่ได้เลือกอุปกรณ์", "ช่องรายละเอียดอุปกรณ์เปิดค้างไว้ และแสดงช่อง Option ว่างเมื่อยังไม่ได้เลือกอุปกรณ์", "ปรับหน้าตาเท่านั้น ไม่เปลี่ยนอัตราสำเร็จ ค่าใช้จ่าย หรือกติกาการตีบวก/เสริมพลัง"] },
       { version: "1.1.66", date: "2026-11-18", title: "แก้กล่องสีดำรอบออร่าอาวุธ",
@@ -21331,7 +21328,6 @@ function BlacksmithPage({equipped,inventory,busy,gold,protectionStones,onEnhance
   /*#__PURE__*/React.createElement("header",{className:"md-blacksmith-header"},
    /*#__PURE__*/React.createElement("button",{type:"button",className:"md-shared-overlay-back md-blacksmith-back",onClick:onClose,"aria-label":"กลับเมือง"},"‹"),
    /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-heading"}, /*#__PURE__*/React.createElement("h1",null,"BLACKSMITH")),
-   /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-header-art","aria-hidden":"true"}),
   ),
   /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-scroll"},
   /*#__PURE__*/React.createElement("section",{className:"md-blacksmith-workbench"},
@@ -21348,9 +21344,8 @@ function BlacksmithPage({equipped,inventory,busy,gold,protectionStones,onEnhance
   /*#__PURE__*/React.createElement("section",{className:`md-blacksmith-detail ${detailExpanded?"expanded":"collapsed"}`},
    /*#__PURE__*/React.createElement("button",{type:"button",className:"md-blacksmith-detail-toggle",onClick:()=>setDetailExpanded(v=>!v),"aria-expanded":detailExpanded}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-detail-title"}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-detail-hammer","aria-hidden":"true"},"⚒"),detailTarget?itemDisplayName(detailTarget):"EQUIPMENT DETAIL"), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-detail-arrow","aria-hidden":"true"},detailExpanded?"▴":"▾")),
    detailExpanded&&(detailTarget? /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-body"},
-     /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-layout"}, /*#__PURE__*/React.createElement("div",{className:`md-blacksmith-detail-icon ${detailTarget.rarity||"common"}`}, /*#__PURE__*/React.createElement(GameIcon,{item:detailTarget,fallback:SLOT_ICON[detailTarget.type]||"📦",className:"md-game-icon md-detail-item-icon",alt:itemDisplayName(detailTarget)})), /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-rows"}, /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-name",title:itemStatText(detailTarget)}, /*#__PURE__*/React.createElement("strong",null,itemDisplayName(detailTarget),(Number(detailTarget.enhanceLevel)||0)>0?` +${Number(detailTarget.enhanceLevel)||0}`:""), /*#__PURE__*/React.createElement("small",null,RARITY_LABEL[detailTarget.rarity]||detailTarget.rarity," · ",itemStatText(detailTarget)||"-")), renderOptions(detailTarget), /*#__PURE__*/React.createElement("div",{className:`md-blacksmith-unique ${MYTHIC_V2.signatureText(detailTarget)?"has":"none"}`},MYTHIC_V2.signatureText(detailTarget)?`✦ ${MYTHIC_V2.signatureText(detailTarget)}`:"Unique detail: -"))),
-     ENHANCEMENT_V2.isV2Item(detailTarget)&&(Number(detailTarget.enhanceLevel)||0)>=6&&(Number(detailTarget.enhanceLevel)||0)<ENHANCEMENT_V2.ENHANCE_MAX&& /*#__PURE__*/React.createElement("label",{className:"md-blacksmith-protection"}, /*#__PURE__*/React.createElement("input",{type:"checkbox",checked:useProtectionStone,disabled:busy||(protectionStones||0)<1,onChange:e=>setUseProtectionStone(e.target.checked)}),`ใช้ Protection Stone เมื่อ downgrade (มี ${protectionStones||0})`),
-    /*#__PURE__*/React.createElement("div",{className:"md-equip-summary"}, /*#__PURE__*/React.createElement("span",{className:"md-equip-stat-chip"}, /*#__PURE__*/React.createElement(GameIcon,{item:{type:"junk",junkId:"iron"},fallback:JUNK_INFO.iron.icon,className:"md-game-icon md-inline-item-icon",alt:JUNK_INFO.iron.name})," ",junkTotal(inventory,"iron")), /*#__PURE__*/React.createElement("span",{className:"md-equip-stat-chip"}, /*#__PURE__*/React.createElement(GameIcon,{item:{type:"junk",junkId:"manaOre"},fallback:JUNK_INFO.manaOre.icon,className:"md-game-icon md-inline-item-icon",alt:JUNK_INFO.manaOre.name})," ",junkTotal(inventory,"manaOre")), /*#__PURE__*/React.createElement("span",{className:"md-equip-stat-chip"}, /*#__PURE__*/React.createElement(GameIcon,{category:"currency",iconKey:"gold",fallback:"🪙",className:"md-game-icon md-inline-item-icon",alt:"Gold"})," ",formatNumber(gold))))
+     /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-layout"}, /*#__PURE__*/React.createElement("div",{className:`md-blacksmith-detail-icon ${detailTarget.rarity||"common"}`}, /*#__PURE__*/React.createElement(GameIcon,{item:detailTarget,fallback:SLOT_ICON[detailTarget.type]||"📦",className:"md-game-icon md-detail-item-icon",alt:itemDisplayName(detailTarget)})), /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-rows"}, /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-name",title:itemStatText(detailTarget)}, /*#__PURE__*/React.createElement("strong",null,itemDisplayName(detailTarget)), /*#__PURE__*/React.createElement("small",null,RARITY_LABEL[detailTarget.rarity]||detailTarget.rarity," · ",itemStatText(detailTarget)||"-")), renderOptions(detailTarget), /*#__PURE__*/React.createElement("div",{className:`md-blacksmith-unique ${MYTHIC_V2.signatureText(detailTarget)?"has":"none"}`},MYTHIC_V2.signatureText(detailTarget)?`✦ ${MYTHIC_V2.signatureText(detailTarget)}`:"Unique detail: -"))),
+     ENHANCEMENT_V2.isV2Item(detailTarget)&&(Number(detailTarget.enhanceLevel)||0)>=6&&(Number(detailTarget.enhanceLevel)||0)<ENHANCEMENT_V2.ENHANCE_MAX&& /*#__PURE__*/React.createElement("label",{className:"md-blacksmith-protection"}, /*#__PURE__*/React.createElement("input",{type:"checkbox",checked:useProtectionStone,disabled:busy||(protectionStones||0)<1,onChange:e=>setUseProtectionStone(e.target.checked)}),`ใช้ Protection Stone เมื่อ downgrade (มี ${protectionStones||0})`))
      : /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-body md-blacksmith-empty-detail"}, /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-layout"}, /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-icon placeholder"}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-empty-hammer","aria-hidden":"true"},"⚒")), /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-rows"}, /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-name placeholder"}, /*#__PURE__*/React.createElement("strong",null,"Select equipped equipment")), renderPlaceholderOptions(), /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-unique none"},"Unique detail: -"))))))),
   /*#__PURE__*/React.createElement("section",{className:"md-blacksmith-actions"},
    /*#__PURE__*/React.createElement("button",{type:"button",className:"md-btn primary md-blacksmith-action-enchant",disabled:busy||!detailTarget||(openSlot?!enchantCost:!canReroll||!rerollCostValue),onClick:openSlot?doEmpower:doReroll}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-icon","aria-hidden":"true"},detailTarget&&!openSlot?"↻":"✦"), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-text"}, /*#__PURE__*/React.createElement("span",null,detailTarget&&!openSlot?"REROLL":"ENCHANT"), /*#__PURE__*/React.createElement("small",null,!detailTarget?"เลือกอุปกรณ์":openSlot?(enchantCost?`${enchantCost.manaOre} Mana Ore · ${enchantCost.gold} Gold`:"ไม่สามารถเสริมพลังได้"):(rerollCostValue?`${rerollCostValue.manaOre} Mana Ore · ${rerollCostValue.gold} Gold`:"ไม่มี Option ให้รีโรล")))),

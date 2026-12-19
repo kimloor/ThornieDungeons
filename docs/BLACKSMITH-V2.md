@@ -1,6 +1,6 @@
 # Blacksmith V2 — Module Separation and UI Redesign
 
-Status: **ACTIVE — Wave 3.1 UI redesign merged; Ver 1.1.67 reference-match pass (§10) and Ver 1.1.68 layout/popup follow-up (§11) published; production visual acceptance pending Owner recheck; final Forge art pending**
+Status: **ACTIVE — Wave 3.1 UI redesign merged; Ver 1.1.67 reference-match pass (§10) Ver 1.1.68 layout/popup follow-up (§11) and Ver 1.1.69 compact layout (§12) published; production visual acceptance pending Owner recheck; final Forge art pending**
 
 ## 1. Purpose
 
@@ -108,3 +108,13 @@ Owner feedback after viewing production Ver 1.1.67 (presentation only; same non-
 - **Equipment Detail:** follows the Owner wireframe: large icon box at the left; at the right the name + level box, one row per Option slot, then a "Unique detail" row (Mythic signature text, or an empty dashed row). Empty state keeps the same layout with 4 placeholder option rows.
 - **Actions never under the nav bar:** root cause was a single scroll container with a sticky dock. Now Forge/Gear/Detail live in `.md-blacksmith-scroll` (the only scrolling region) while Enchant/Refine and the dock are fixed siblings below it; the detail panel is no longer height-capped.
 - **Results are popups:** Refine success/fail (with `+N → +M`), Enchant and Reroll results use the shared `md-inv2-modal-layer` / `md-inv2-popup` pattern (centred, tap OK or backdrop to close, success/fail colour). Popup waits ~0.7s after a successful action so the Forge animation is visible. The inline message bar was removed; Lock toggles are silent unless they fail.
+
+
+## 12. Compact layout — Ver 1.1.69 (2026-11-24)
+
+Owner feedback on Ver 1.1.68 screenshots (presentation only; same non-change rules as §10):
+- Header art placeholder (anvil slot at the top right) removed; the `--bs-header-art` hook is gone. Only `--bs-forge-art` remains as an art hook.
+- Workbench (Forge + Equipped Gear) fixed at 186px; gear cells are 42px tall with 26px icons so all three rows fit.
+- Equipment Detail: small icon box (84×76) next to the name box; Option rows and the Unique detail row span the full width below and are slightly larger.
+- Duplicate level fixed: `itemDisplayName` already includes `+N`, so the detail name no longer appends it (was "Skeleton Gloves +6 +6").
+- The Iron / Mana Ore / Gold chip row under the detail panel was removed as duplicate currency display. Costs still appear on the Enchant/Refine buttons.
