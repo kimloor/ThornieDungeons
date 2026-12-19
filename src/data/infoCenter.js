@@ -119,14 +119,16 @@ const INFO_CENTER = {
   // Newest first. Ranges group closely related patch versions. Versions before 1.0.7 have no verifiable record.
   announcements: {
     latest: {
-      version: "1.1.70", date: "2026-11-24", title: "Blacksmith: ล็อก Option แบบ checkbox และดูค่าที่สุ่มได้",
+      version: "1.1.71", date: "2026-11-24", title: "Blacksmith: ล็อก Option ทันที ไม่ต้องรอ server",
       items: [
-        "ล็อก Option ใช้ checkbox ท้ายแถว ไม่ไฮไลต์แถวที่ล็อกแล้ว",
-        "ช่องชื่อในรายละเอียดแสดงเฉพาะ rarity ไม่แสดงค่า Enchant",
-        "แต่ละ Option แสดงช่วงค่าที่สุ่มได้ และกดปุ่ม ⓘ เพื่อดูรายการ Option พร้อมโอกาสของ Reroll/Enchant"
+        "ติ๊กล็อก Option ตอบสนองทันที ไม่ต้องส่งไป server ทุกครั้ง และไม่เกิดข้อความ \"กำลังทำรายการก่อนหน้า\" เมื่อกดเร็ว",
+        "เมื่อเลือกอุปกรณ์ ทุกช่องจะไม่ถูกล็อก และเมื่อติ๊กจะแสดงรูปแม่กุญแจแทนคำว่า \"ล็อก\"",
+        "ค่า Reroll บนปุ่มคำนวณตามจำนวนช่องที่ล็อกทันที ส่วนการล็อกจะถูกส่งไปพร้อมการ Reroll ครั้งเดียว"
       ]
     },
     history: [
+      { version: "1.1.70", date: "2026-11-24", title: "Blacksmith: ล็อก Option แบบ checkbox และดูค่าที่สุ่มได้",
+        items: ["ล็อก Option ใช้ checkbox ท้ายแถว ไม่ไฮไลต์แถวที่ล็อกแล้ว", "ช่องชื่อในรายละเอียดแสดงเฉพาะ rarity ไม่แสดงค่า Enchant", "แต่ละ Option แสดงช่วงค่าที่สุ่มได้ และกดปุ่ม ⓘ เพื่อดูรายการ Option พร้อมโอกาสของ Reroll/Enchant"] },
       { version: "1.1.69", date: "2026-11-24", title: "ปรับหน้า Blacksmith ให้กระชับขึ้น",
         items: ["ย่อพื้นที่โรงตีเหล็กและช่อง Equipped Gear ให้เล็กลง เห็นรายละเอียดอุปกรณ์ได้มากขึ้น", "รายละเอียดอุปกรณ์: ไอคอนเล็กลง ช่อง Option และ Unique detail กว้างเต็มแถว", "แก้ชื่อรายการที่แสดงระดับซ้ำ (เช่น +6 +6)", "เอาแถบจำนวนทรัพยากรด้านล่างออก และเอาช่องภาพประดับมุมขวาบนออก"] },
       { version: "1.1.68", date: "2026-11-24", title: "ปรับหน้า Blacksmith รอบสอง",

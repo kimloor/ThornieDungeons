@@ -1,6 +1,6 @@
 # Blacksmith V2 — Module Separation and UI Redesign
 
-Status: **ACTIVE — Wave 3.1 UI redesign merged; Ver 1.1.67 reference-match pass (§10) Ver 1.1.68 layout/popup follow-up (§11) Ver 1.1.69 compact layout (§12) and Ver 1.1.70 lock/odds (§13) published; production visual acceptance pending Owner recheck; final Forge art pending**
+Status: **ACTIVE — Wave 3.1 UI redesign merged; Ver 1.1.67 reference-match pass (§10) Ver 1.1.68 layout/popup follow-up (§11) Ver 1.1.69 compact layout (§12) Ver 1.1.70 lock/odds (§13) and Ver 1.1.71 local locks (§15) published; production visual acceptance pending Owner recheck; final Forge art pending**
 
 ## 1. Purpose
 
@@ -128,6 +128,16 @@ Owner feedback on Ver 1.1.69 (presentation only; same non-change rules as §10):
 - Each filled Option row shows its possible value range (e.g. `2–4%`).
 - An **ⓘ button** in the name box opens a popup built from the shared V2 rules (`ENHANCEMENT_V2.OPTION_DEFS` weights and `validEmpowerPool(item.type)`): the current options with each value's chance, and the option types a newly opened Enchant slot can roll (equal chance per type).
 - Behaviour note surfaced by this work (verified in the Worker, `rerollEmpowerOptionValue`): **Reroll keeps every option's type and re-rolls only its value** (locked options are untouched). New option types appear only when Enchant opens an empty slot.
+
+
+## 15. Local locks in the client — Ver 1.1.71 (2026-11-24)
+
+Owner feedback on Ver 1.1.70: ticking a lock was slow, errored with "busy" when tapped quickly, and old locks were still ticked when selecting an item.
+- For **V2 items** the lock checkboxes are local UI state (`lockedSlots`): no request per tick, instant response, no "busy" popup. Selecting an item always starts with every slot unlocked. Locks stay while rerolling the same item and are never saved.
+- A ticked box shows a padlock (🔒) instead of the "ล็อก" text; the last unlocked slot cannot be ticked (the server also rejects locking every slot).
+- The Reroll button's cost and enabled state follow the local lock count; `empower_reroll` sends `lockedIndices` (§14) with the one request. The request key includes the lock list so a retry with different locks is never confused with an earlier request.
+- **Legacy (non-V2) items** keep the old server-side lock toggle and stored flags because the legacy handler does not accept `lockedIndices`.
+- Requires the Worker change in §14 to be deployed first.
 
 ## 14. Request-scoped Reroll locks — server contract (2026-11-24, Worker only)
 
