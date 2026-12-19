@@ -138,3 +138,16 @@ Owner feedback on Ver 1.1.70: ticking a lock was slow, errored with "busy" when 
 - The Reroll button's cost and enabled state follow the local lock count; `empower_reroll` sends `lockedIndices` (§14) with the one request. The request key includes the lock list so a retry with different locks is never confused with an earlier request.
 - **Legacy (non-V2) items** keep the old server-side lock toggle and stored flags because the legacy handler does not accept `lockedIndices`.
 - Requires the Worker change in §14 to be deployed first.
+
+## 14. Request-scoped Reroll locks — server contract (2026-11-24, Worker only)
+
+Why: every lock tick was a full authoritative `empower_lock` mutation (flush of pending snapshots, receipt, version bump, D1 batch, and a re-read of the character's items), which made ticking slow and caused "busy" errors when ticking quickly. Locks are a per-selection convenience, not game state worth persisting.
+
+Contract (V2 items only; backward compatible):
+- `mutateV2Blacksmith` with `mutation.type = "empower_reroll"` accepts an optional `lockedIndices` array (slot indices to keep).
+- When present it is authoritative: every index must be an integer inside the item's slot range that points at a filled slot, otherwise `400 invalid_locked_indices` and nothing is consumed. Duplicates collapse. The server derives `lockedCount` and the Reroll cost itself (`empowerRerollCost`), still rejects "all filled slots locked" (`all_empower_slots_locked`), and ignores any lock flags stored on the item.
+- After a Reroll made with `lockedIndices`, every slot is stored with `locked:false` (locks are never persisted from this path).
+- When absent (older clients) the stored per-slot `locked` flags are used exactly as before, and the `empower_lock` action stays available.
+- No cost, rate, option-pool or economy change.
+
+Rollout order (important): deploy this Worker change first; only then ship the client that sends `lockedIndices` (a client that sends it to an older Worker would reroll locked slots).

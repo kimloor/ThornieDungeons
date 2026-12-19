@@ -3654,11 +3654,27 @@ async function handleMutateV2Blacksmith(db, id, session, characterId, itemId, mu
     nextSlots[slotIndex] = { ...slot, locked: nextLocked };
     outcome = { type: action, slotIndex, locked: nextLocked, cost: { gold: 0, manaOre: 0 } };
   } else {
+    // Locks are chosen by the client for this one Reroll (lockedIndices); older clients omit the field and
+    // keep the stored per-slot lock flags. The server validates every index and derives the cost itself.
+    const clientLocks = Array.isArray(mutation?.lockedIndices);
+    if (clientLocks) {
+      const requested = mutation.lockedIndices;
+      if (requested.length > nextSlots.length) return json({ error: "invalid_locked_indices" }, 400);
+      const lockedIndexSet = new Set();
+      for (const value of requested) {
+        const index = Number(value);
+        if (!Number.isInteger(index) || index < 0 || index >= nextSlots.length || !nextSlots[index]) return json({ error: "invalid_locked_indices" }, 400);
+        lockedIndexSet.add(index);
+      }
+      nextSlots = nextSlots.map((slot, index) => slot ? { ...slot, locked: lockedIndexSet.has(index) } : slot);
+    }
     const filledCount = nextSlots.filter(Boolean).length;
     const lockedCount = nextSlots.filter(slot => slot?.locked).length;
     const cost = ENHANCEMENT_V2_RULES.empowerRerollCost(item, filledCount, lockedCount);
     if (!cost) return json({ error: filledCount && lockedCount >= filledCount ? "all_empower_slots_locked" : "invalid_reroll" }, 400);
     nextSlots = nextSlots.map(slot => !slot || slot.locked ? slot : ENHANCEMENT_V2_RULES.rerollEmpowerOptionValue(item.type, slot, secureRandomUnit()));
+    // Request-scoped locks are not persisted: the next selection starts with every slot unlocked.
+    if (clientLocks) nextSlots = nextSlots.map(slot => slot ? { ...slot, locked: false } : slot);
     goldCost = cost.gold;
     junkId = "manaOre";
     outcome = { type: action, filledCount, lockedCount, cost };
