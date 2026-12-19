@@ -1,6 +1,6 @@
 # Blacksmith V2 — Module Separation and UI Redesign
 
-Status: **ACTIVE — Wave 3.1 UI redesign merged; Ver 1.1.67 reference-match pass (§10) Ver 1.1.68 layout/popup follow-up (§11) and Ver 1.1.69 compact layout (§12) published; production visual acceptance pending Owner recheck; final Forge art pending**
+Status: **ACTIVE — Wave 3.1 UI redesign merged; Ver 1.1.67 reference-match pass (§10) Ver 1.1.68 layout/popup follow-up (§11) Ver 1.1.69 compact layout (§12) and Ver 1.1.70 lock/odds (§13) published; production visual acceptance pending Owner recheck; final Forge art pending**
 
 ## 1. Purpose
 
@@ -118,3 +118,13 @@ Owner feedback on Ver 1.1.68 screenshots (presentation only; same non-change rul
 - Equipment Detail: small icon box (84×76) next to the name box; Option rows and the Unique detail row span the full width below and are slightly larger.
 - Duplicate level fixed: `itemDisplayName` already includes `+N`, so the detail name no longer appends it (was "Skeleton Gloves +6 +6").
 - The Iron / Mana Ore / Gold chip row under the detail panel was removed as duplicate currency display. Costs still appear on the Enchant/Refine buttons.
+
+
+## 13. Lock checkbox and option odds — Ver 1.1.70 (2026-11-24)
+
+Owner feedback on Ver 1.1.69 (presentation only; same non-change rules as §10):
+- The name box under the icon shows the item name and **rarity only** (the enchant/stat summary was removed).
+- **Lock** is a checkbox ("ล็อก") at the end of each Option row; the lock glyph prefix and the gold highlight on locked rows were removed. The server call (`onToggleLock`) is unchanged; a message appears only if toggling fails.
+- Each filled Option row shows its possible value range (e.g. `2–4%`).
+- An **ⓘ button** in the name box opens a popup built from the shared V2 rules (`ENHANCEMENT_V2.OPTION_DEFS` weights and `validEmpowerPool(item.type)`): the current options with each value's chance, and the option types a newly opened Enchant slot can roll (equal chance per type).
+- Behaviour note surfaced by this work (verified in the Worker, `rerollEmpowerOptionValue`): **Reroll keeps every option's type and re-rolls only its value** (locked options are untouched). New option types appear only when Enchant opens an empty slot.

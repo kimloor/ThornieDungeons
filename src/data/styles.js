@@ -65,7 +65,7 @@ const STYLE = `
 .md-root * { box-sizing: border-box; }
 /* Visible build badge: bump patch version for each user-visible runtime fix. */
 body::after {
-  content: "Ver 1.1.69";
+  content: "Ver 1.1.70";
   position: fixed;
   top: calc(4px + var(--safe-top-eff));
   left: 50%;
@@ -3426,6 +3426,21 @@ body > .md-inv2-detail-layer .md-inv2-detail {
 .md-blacksmith-result.fail h3 { color:#ff9a9a; }
 .md-blacksmith-result-levels { margin:0 0 6px; color:var(--gold); font-size:18px; font-weight:900; }
 .md-blacksmith-result-msg { margin:0; color:var(--ink); font-size:12px; line-height:1.4; }
+/* Blacksmith V2.4 (Ver 1.1.70): lock as checkbox, option range hint, detail name = rarity only, odds popup. */
+.md-blacksmith-detail-name { display:flex; align-items:center; gap:8px; }
+.md-blacksmith-detail-name-text { flex:1 1 auto; min-width:0; }
+.md-blacksmith-info-btn { flex:0 0 auto; width:30px; height:30px; padding:0; border:1px solid rgba(255,209,102,.5); border-radius:50%; background:rgba(4,12,31,.76); color:#ffe098; font-size:17px; line-height:1; cursor:pointer; touch-action:manipulation; }
+.md-blacksmith-detail-rows .md-blacksmith-option.filled { display:flex; align-items:center; gap:8px; }
+.md-blacksmith-option-text { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.md-blacksmith-option-range { flex:0 0 auto; color:var(--ink-soft); font-size:9px; font-weight:700; }
+.md-blacksmith-lock { flex:0 0 auto; display:flex; align-items:center; gap:5px; min-height:28px; padding-left:6px; color:var(--ink-soft); font-size:10px; font-weight:800; cursor:pointer; }
+.md-blacksmith-lock input { width:20px; height:20px; margin:0; accent-color:#d9a441; }
+.md-blacksmith-info h3 { text-align:center; }
+.md-blacksmith-info h4 { margin:12px 0 4px; color:var(--gold); font-size:13px; }
+.md-blacksmith-info p { margin:0 0 6px; color:var(--ink-soft); font-size:11px; line-height:1.4; }
+.md-blacksmith-odds-row { display:flex; flex-direction:column; gap:2px; margin-bottom:4px; padding:6px 8px; border:1px solid rgba(154,121,207,.42); border-radius:8px; background:rgba(94,68,132,.18); }
+.md-blacksmith-odds-row strong { color:var(--ink); font-size:11px; }
+.md-blacksmith-odds-row span { color:var(--ink-soft); font-size:10px; line-height:1.35; }
 @media(max-height:800px) {
  .md-blacksmith-page { gap:6px; padding-top:6px; }
  .md-blacksmith-actions button { min-height:46px; }
