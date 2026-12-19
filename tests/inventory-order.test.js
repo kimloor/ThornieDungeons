@@ -55,14 +55,14 @@ test("Inventory order: Sort stores the sorted ids and the overlay receives the o
   assert.equal(applyInventoryOrder(items(["a", "b"]), sorted.map(i => i.id)).length, 2);
 });
 
-test("Ver 1.1.68: visible badge, meta and roadmap are in sync", () => {
+test("Ver 1.1.69: visible badge, meta and roadmap are in sync", () => {
   const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
-  assert.match(read("src/data/styles.js"), /content: "Ver 1\.1\.68"/);
-  assert.match(read("head.html"), /name="application-version" content="1\.1\.68"/);
+  assert.match(read("src/data/styles.js"), /content: "Ver 1\.1\.69"/);
+  assert.match(read("head.html"), /name="application-version" content="1\.1\.69"/);
   // Generated index.html is checked after node build.js by the Frontend Production workflow.
   // The main-branch build job commits that generated output before Battle Core parity runs.
   // Keep this source/version assertion aligned with the production build marker.
-  assert.match(read("docs/ACTIVE-DEVELOPMENT-ROADMAP-V3.md"), /Visible game version\s+Ver 1\.1\.68/);
+  assert.match(read("docs/ACTIVE-DEVELOPMENT-ROADMAP-V3.md"), /Visible game version\s+Ver 1\.1\.69/);
 });
 
 
@@ -99,13 +99,13 @@ test("Blacksmith V2.1 matches the reference layout: Enchant left / Refine right,
   assert.match(page, /Select equipped equipment/);
   // Header: single title, no kicker/subtitle; the gear cell no longer prints the slot label.
   assert.doesNotMatch(page, /md-blacksmith-kicker|THE ROYAL FORGE|md-blacksmith-gear-slot/);
-  assert.match(page, /md-blacksmith-header-art/);
+  assert.doesNotMatch(page, /md-blacksmith-header-art/);
   // Presentation-only: handlers and server-authoritative callbacks are untouched.
   for (const h of ["onEnhance(detailTarget.id,useProtectionStone)", "onEmpower(detailTarget.id)", "onReroll(detailTarget.id)", "onToggleLock(it.id,i)"]) assert.ok(page.includes(h), h);
   // CSS: Forge ~62% / Gear ~38%, art hooks for future assets, square gear cells.
   assert.match(styles, /\.md-blacksmith-workbench \{ grid-template-columns:minmax\(0,1\.6fr\) minmax\(0,1fr\)/);
-  assert.match(styles, /--bs-forge-art:none; --bs-header-art:none/);
-  assert.match(styles, /\.md-blacksmith-gear-cell \{ aspect-ratio:1\/1/);
+  assert.match(styles, /--bs-forge-art:none;/);
+  assert.match(styles, /\.md-blacksmith-gear-cell \{ height:42px/);
 });
 
 test("Blacksmith V2.2: global back button, separate scroll region, wireframe detail panel and result popup", () => {
@@ -130,5 +130,22 @@ test("Blacksmith V2.2: global back button, separate scroll region, wireframe det
   assert.match(page, /REFINE สำเร็จ/);
   assert.match(page, /REFINE ล้มเหลว/);
   // Gear icons were reduced.
-  assert.match(styles, /\.md-blacksmith-gear-icon img \{ width:min\(100%,34px\)/);
+  assert.match(styles, /\.md-blacksmith-gear-icon img \{ width:min\(100%,26px\)/);
+});
+
+test("Blacksmith V2.3: compact workbench, small detail icon with full-width option rows, no header art / duplicate level / currency chips", () => {
+  const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+  const page = read("src/ui/blacksmith.js");
+  const styles = read("src/data/styles.js");
+  // Header art placeholder and the duplicated currency chips are gone.
+  assert.doesNotMatch(page, /md-blacksmith-header-art|md-equip-summary/);
+  assert.doesNotMatch(styles, /md-blacksmith-header-art/);
+  // itemDisplayName already includes the +level; the detail name must not append it again.
+  assert.doesNotMatch(page, /itemDisplayName\(detailTarget\),\(Number\(detailTarget\.enhanceLevel\)/);
+  // Workbench is compact; icon box is small and option/unique rows span the full width.
+  assert.match(styles, /\.md-blacksmith-workbench \{ height:186px; max-height:186px; \}/);
+  assert.match(styles, /\.md-blacksmith-detail-icon \{[^}]*width:84px; height:76px/);
+  assert.match(styles, /\.md-blacksmith-detail-rows \{ display:contents; \}/);
+  assert.match(styles, /\.md-blacksmith-detail-rows \.md-blacksmith-options \{ grid-column:1 \/ -1/);
+  assert.match(styles, /\.md-blacksmith-unique \{ grid-column:1 \/ -1/);
 });
