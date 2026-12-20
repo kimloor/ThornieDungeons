@@ -230,6 +230,7 @@ test("Enchant comparison pairs by stat name and validates real row values", () =
   const end = components.indexOf("const INVENTORY_SLOT_POSITIONS", start);
   assert.ok(start >= 0 && end > start, "comparison helpers must remain available in source");
   const sandbox = {
+    ENCHANT_DISPLAY: require("../src/systems/enchantDisplay.js"),
     SLOT_ORDER: ["weapon", "wings", "helmet"],
     INVENTORY_STAT_LABELS: {
       hp: "HP", str: "STR", agi: "AGI", dex: "DEX", luk: "LUK",
@@ -282,6 +283,7 @@ test("Enchant comparison preserves duplicate stat occurrences and ignores malfor
   const start = components.indexOf("function inventoryEnchantComparisonEntries");
   const end = components.indexOf("function InventoryHeader", start);
   const sandbox = {
+    ENCHANT_DISPLAY: require("../src/systems/enchantDisplay.js"),
     SLOT_ORDER: ["weapon"],
     INVENTORY_STAT_LABELS: { str: "STR", critChance: "Crit" },
     inventoryRawBaseStats: item => item && item.baseStats ? item.baseStats : {},
@@ -351,6 +353,7 @@ function renderItemComparisonTree(compareRows, selected, equipped) {
     inventoryRarityKey: item => item?.rarity || "common",
     inventoryItemType: item => item?.type || "wings",
     MYTHIC_V2: require(path.join(ROOT, "src/systems/mythicV2.js")),
+    ENCHANT_DISPLAY: require(path.join(ROOT, "src/systems/enchantDisplay.js")),
   };
   vm.createContext(sandbox);
   vm.runInContext(`${slice("function inventoryComparisonFormatValue", "function inventoryComparisonRows")}\n${slice("function ItemComparison", "function ItemActions")}\nthis.ItemComparison = ItemComparison;`, sandbox);

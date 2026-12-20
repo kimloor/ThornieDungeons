@@ -1,6 +1,6 @@
 # Blacksmith V2 — Module Separation and UI Redesign
 
-Status: **ACTIVE — Wave 3.1 UI redesign merged; Ver 1.1.67 reference-match pass (§10) Ver 1.1.68 layout/popup follow-up (§11) Ver 1.1.69 compact layout (§12) Ver 1.1.70 lock/odds (§13) and Ver 1.1.71 local locks (§15) published; production visual acceptance pending Owner recheck; final Forge art pending**
+Status: **ACTIVE — Wave 3.1 UI redesign merged; Ver 1.1.67 reference-match pass (§10) Ver 1.1.68 layout/popup follow-up (§11) Ver 1.1.69 compact layout (§12) Ver 1.1.70 lock/odds (§13) Ver 1.1.71 local locks (§15) and Ver 1.1.72 enchant highlight (§16) published; production visual acceptance pending Owner recheck; final Forge art pending**
 
 ## 1. Purpose
 
@@ -151,3 +151,13 @@ Contract (V2 items only; backward compatible):
 - No cost, rate, option-pool or economy change.
 
 Rollout order (important): deploy this Worker change first; only then ship the client that sends `lockedIndices` (a client that sends it to an older Worker would reroll locked slots).
+
+
+## 16. Enchant value highlight and shared display helper — Ver 1.1.72 (2026-11-24)
+
+Owner request, with palette and scope agreed in chat (presentation only; same non-change rules as §10):
+- **Rule:** an option's rolled value is **blue** when it is the highest value the option can roll, **orange** when it is the lowest, and normal white otherwise. Options with a single possible value (STR/VIT/AGI/DEX/LUK +1) are never highlighted. Unknown keys, values outside the table and legacy (non-V2) items are never highlighted.
+- **Palette B:** max `#8FA8FF` (periwinkle, leans violet so it does not read as the Inventory compare "improved" cyan `#71e8ff` or the Rare rarity blue), min `#FF8F3A` (ember orange, away from the compare "worse" red), normal = game ink `#F3EEFF`. Both highlights get a light glow. Colours live in one place: `--enchant-max/-min` (+ `-glow`) on `.md-root`, classes `.md-enchant-val(.max|.min)`.
+- **Format:** `✨ 4% Crit Dmg`; no `+` prefix, `%` on percent stats (`atkPct, defPct, hpPct, mpPct, dodgeChance, critChance, critDamage, dropBonus`), names from `OPTION_DEFS` (so "Crit Dmg", "ATK" everywhere).
+- **Where:** Blacksmith option rows and the ⓘ odds popup (each possible value is tiered; the range hint is written with its unit), Inventory "ENCHANT OPTIONS" list, and the equipped-item option chips. The Inventory compare panel is **not** highlighted (its blue/red already mean better/worse); it only shares the percent-key list. Signed deltas there keep their `+`.
+- **Shared code:** `src/systems/enchantDisplay.js` (`ENCHANT_DISPLAY`: `isPercentKey`, `valueText`, `labelOf`, `rangeOf`, `rangeText`, `tierFor`, `tierOf`; reads `ENHANCEMENT_V2.OPTION_DEFS`, the table the Worker rolls from) is loaded right after `enhancementV2.js`; `enchantValueNode()` in `components.js` renders the value for both screens. Table-driven tests: `tests/enchant-display.test.js`.

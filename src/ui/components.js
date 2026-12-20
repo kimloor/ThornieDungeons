@@ -6563,14 +6563,12 @@ const INVENTORY_STAT_LABELS = Object.freeze({
 const INVENTORY_STAT_KEYS = Object.freeze(Object.keys(INVENTORY_STAT_LABELS));
 // Enchant-only display names: percent stats carry a % in the name, and every percent value ends with %.
 const ENCHANT_LABEL_OVERRIDES = Object.freeze({ atkPct: "ATK%", defPct: "DEF%", hpPct: "HP%", mpPct: "MP%", critChance: "Crit", critDamage: "Crit DMG" });
-const INVENTORY_PERCENT_KEYS = Object.freeze(["atkPct", "defPct", "hpPct", "mpPct", "dodgeChance", "critChance", "critDamage", "dropBonus"]);
-function inventoryEnchantOptionLabel(option) {
-  const key = String(option?.key || "");
-  return ENCHANT_LABEL_OVERRIDES[key] || option?.label || option?.stat || key || "Option";
-}
-function inventoryEnchantOptionValue(option) {
-  const key = String(option?.key || "");
-  return "+" + (Number(option?.value) || 0) + (INVENTORY_PERCENT_KEYS.includes(key) ? "%" : "");
+function inventoryEnchantOptionLabel(option) { return ENCHANT_DISPLAY.labelOf(option); }
+function inventoryEnchantOptionValue(option) { return ENCHANT_DISPLAY.valueText(option); }
+// One Enchant value as text with its roll tier: blue = highest possible, orange = lowest, white = anything else.
+function enchantValueNode(option, item, key) {
+  const tier = ENCHANT_DISPLAY.tierOf(option, item);
+  return /*#__PURE__*/React.createElement("span", { key, className: "md-enchant-val" + (tier === "max" || tier === "min" ? " " + tier : "") }, ENCHANT_DISPLAY.valueText(option));
 }
 
 function inventoryRawBaseStats(item) {
@@ -6645,9 +6643,8 @@ function inventoryEnchantComparisonEntries(item) {
 
 function inventoryComparisonFormatValue(key, value, signed = false) {
   const number = Math.round((Number(value) || 0) * 10) / 10;
-  const percentKeys = new Set(["atkPct", "defPct", "hpPct", "mpPct", "dodgeChance", "critChance", "critDamage", "dropBonus"]);
   const text = signed && number > 0 ? "+" + number : String(number);
-  return text + (percentKeys.has(key) ? "%" : "");
+  return text + (ENCHANT_DISPLAY.isPercentKey(key) ? "%" : "");
 }
 
 function inventoryComparisonRows(currentItem, nextItem) {
@@ -6950,7 +6947,7 @@ function ItemDetailModal({ detail, currentDetail, currentEquipped, compareRows, 
     !compareRows.length && MYTHIC_V2.signatureText(currentDetail) && /*#__PURE__*/React.createElement("div", { className:"md-inv2-signature" }, `✦ ${MYTHIC_V2.signatureText(currentDetail)}`),
     !compareRows.length && Array.isArray(currentDetail.empowerSlots) && currentDetail.empowerSlots.some(Boolean) && /*#__PURE__*/React.createElement("div", { className:"md-inv2-enchants" },
       /*#__PURE__*/React.createElement("h4", null, "ENCHANT OPTIONS"),
-      currentDetail.empowerSlots.filter(Boolean).map((option,index) => /*#__PURE__*/React.createElement("div", { key:index }, `${option.icon || "✦"} ${inventoryEnchantOptionLabel(option)} ${inventoryEnchantOptionValue(option)}`))),
+      currentDetail.empowerSlots.filter(Boolean).map((option,index) => /*#__PURE__*/React.createElement("div", { key:index }, `${option.icon || "✦"} `, enchantValueNode(option, currentDetail), ` ${inventoryEnchantOptionLabel(option)}`))),
     /*#__PURE__*/React.createElement(ItemComparison, { currentEquipped, currentDetail, compareRows, cp }),
     salvagePreview && /*#__PURE__*/React.createElement("div", { className:"md-inv2-salvage-preview" },
       /*#__PURE__*/React.createElement("strong", null, "Salvage Yield"),
@@ -7215,7 +7212,7 @@ function InventoryOverlay({
           border: s && s.locked ? "1px solid #ffd166" : "1px solid transparent",
           color: s ? "var(--ink)" : "var(--ink-soft)"
         }
-      }, s ? `${s.locked ? "🔒" : ""}${s.icon}+${s.value}` : "◻️"))
+      }, s ? [`${s.locked ? "🔒" : ""}${s.icon} `, enchantValueNode(s, it, "v")] : "◻️"))
     );
   };
 

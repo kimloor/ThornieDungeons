@@ -13,7 +13,7 @@ Run `node build.js` after source changes. index.html is the single generated app
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="application-version" content="1.1.71" />
+<meta name="application-version" content="1.1.72" />
 <title>ThornieDungeons</title>
 <meta name="theme-color" content="#1B1233" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -172,6 +172,10 @@ const STYLE = `
   --gold: #FFD166;
   --gold-deep: #C9932A;
   --gold-glow: rgba(255,209,102,0.35);
+  --enchant-max: #8FA8FF;
+  --enchant-max-glow: rgba(143,168,255,0.65);
+  --enchant-min: #FF8F3A;
+  --enchant-min-glow: rgba(255,143,58,0.55);
   --coral: #FF6B6B;
   --coral-deep: #E14F4F;
   --violet: #8B6AE8;
@@ -203,7 +207,7 @@ const STYLE = `
 .md-root * { box-sizing: border-box; }
 /* Visible build badge: bump patch version for each user-visible runtime fix. */
 body::after {
-  content: "Ver 1.1.71";
+  content: "Ver 1.1.72";
   position: fixed;
   top: calc(4px + var(--safe-top-eff));
   left: 50%;
@@ -2317,6 +2321,9 @@ body::after {
 .md-inv2-enchants { margin-top:12px; padding:10px; border:1px solid rgba(166,108,255,.38); border-radius:11px; }
 .md-inv2-enchants h4 { margin:0 0 6px; color:#b893ff; font-size:10px; letter-spacing:.08em; }
 .md-inv2-enchants > div { padding:3px 0; font-size:11px; color:#d8c8ff; }
+.md-enchant-val { color:var(--ink); font-weight:800; }
+.md-enchant-val.max { color:var(--enchant-max); text-shadow:0 0 9px var(--enchant-max-glow); }
+.md-enchant-val.min { color:var(--enchant-min); text-shadow:0 0 9px var(--enchant-min-glow); }
 .md-inv2-compare { margin-top:12px; padding:12px; border:1.5px solid rgba(221,176,65,.78); border-radius:16px; background:linear-gradient(155deg,rgba(18,18,47,.98),rgba(7,18,43,.98)); box-shadow:inset 0 0 0 1px rgba(255,225,145,.08),0 8px 24px rgba(0,0,0,.22); min-width:0; }
 .md-inv2-compare-head { display:grid; grid-template-columns:112px minmax(0,1fr); align-items:center; gap:14px; margin-bottom:12px; color:var(--gold); font-size:11px; font-weight:800; }
 .md-inv2-compare-selected-icon-frame { position:relative; display:flex; align-items:center; justify-content:center; width:112px; height:112px; min-width:0; border:2px solid rgba(255,209,102,.9); border-radius:15px; background:radial-gradient(circle at 50% 42%,rgba(68,52,103,.95),rgba(5,14,37,.98) 74%); box-shadow:inset 0 0 0 2px rgba(8,14,35,.8),0 0 0 1px rgba(255,225,145,.14); overflow:hidden; }
@@ -8508,14 +8515,16 @@ const INFO_CENTER = {
   // Newest first. Ranges group closely related patch versions. Versions before 1.0.7 have no verifiable record.
   announcements: {
     latest: {
-      version: "1.1.71", date: "2026-11-24", title: "Blacksmith: ล็อก Option ทันที ไม่ต้องรอ server",
+      version: "1.1.72", date: "2026-11-24", title: "ไฮไลต์ค่า Enchant: สูงสุดสีฟ้า ต่ำสุดสีส้ม",
       items: [
-        "ติ๊กล็อก Option ตอบสนองทันที ไม่ต้องส่งไป server ทุกครั้ง และไม่เกิดข้อความ \"กำลังทำรายการก่อนหน้า\" เมื่อกดเร็ว",
-        "เมื่อเลือกอุปกรณ์ ทุกช่องจะไม่ถูกล็อก และเมื่อติ๊กจะแสดงรูปแม่กุญแจแทนคำว่า \"ล็อก\"",
-        "ค่า Reroll บนปุ่มคำนวณตามจำนวนช่องที่ล็อกทันที ส่วนการล็อกจะถูกส่งไปพร้อมการ Reroll ครั้งเดียว"
+        "ค่า Enchant ที่สุ่มได้สูงสุดแสดงเป็นสีฟ้า ต่ำสุดเป็นสีส้ม ค่าอื่นเป็นสีขาว (ออปชันที่มีค่าเดียว เช่น STR +1 เป็นสีขาว)",
+        "แสดงในหน้า Blacksmith, รายการ Enchant ของไอเท็มใน Inventory และตารางค่าที่สุ่มได้ (ปุ่ม ⓘ)",
+        "ตัวเลขออปชันไม่มีเครื่องหมาย + นำหน้า และมี % กำกับเมื่อเป็นค่าเปอร์เซ็นต์"
       ]
     },
     history: [
+      { version: "1.1.71", date: "2026-11-24", title: "Blacksmith: ล็อก Option ทันที ไม่ต้องรอ server",
+        items: ["ติ๊กล็อก Option ตอบสนองทันที ไม่ต้องส่งไป server ทุกครั้ง และไม่เกิดข้อความ \"กำลังทำรายการก่อนหน้า\" เมื่อกดเร็ว", "เมื่อเลือกอุปกรณ์ ทุกช่องจะไม่ถูกล็อก และเมื่อติ๊กจะแสดงรูปแม่กุญแจแทนคำว่า \"ล็อก\"", "ค่า Reroll บนปุ่มคำนวณตามจำนวนช่องที่ล็อกทันที ส่วนการล็อกจะถูกส่งไปพร้อมการ Reroll ครั้งเดียว"] },
       { version: "1.1.70", date: "2026-11-24", title: "Blacksmith: ล็อก Option แบบ checkbox และดูค่าที่สุ่มได้",
         items: ["ล็อก Option ใช้ checkbox ท้ายแถว ไม่ไฮไลต์แถวที่ล็อกแล้ว", "ช่องชื่อในรายละเอียดแสดงเฉพาะ rarity ไม่แสดงค่า Enchant", "แต่ละ Option แสดงช่วงค่าที่สุ่มได้ และกดปุ่ม ⓘ เพื่อดูรายการ Option พร้อมโอกาสของ Reroll/Enchant"] },
       { version: "1.1.69", date: "2026-11-24", title: "ปรับหน้า Blacksmith ให้กระชับขึ้น",
@@ -11331,6 +11340,59 @@ function rollChestRarity(isEliteBoss, pity = 0) {
     isValidEmpowerOption
   });
   root.ENHANCEMENT_V2 = api;
+  if (typeof module !== "undefined") module.exports = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+// ===== systems/enchantDisplay.js =====
+// ---------- Enchant option display (shared by Blacksmith and Inventory) ----------
+// Pure helpers: how an Enchant option is written (no "+" prefix, "%" on percent stats), which name it
+// shows, and how its rolled value ranks inside the possible range (max / min / fixed / normal).
+// The ranges come from ENHANCEMENT_V2.OPTION_DEFS, the same table the Worker rolls from.
+(function enchantDisplayFactory(root) {
+  const PERCENT_KEYS = Object.freeze(["atkPct", "defPct", "hpPct", "mpPct", "dodgeChance", "critChance", "critDamage", "dropBonus"]);
+  const rules = () => root.ENHANCEMENT_V2 || null;
+  const defOf = key => {
+    const r = rules();
+    return r && r.OPTION_DEFS ? r.OPTION_DEFS[String(key || "")] || null : null;
+  };
+  function isPercentKey(key) { return PERCENT_KEYS.includes(String(key || "")); }
+  function formatNumber(value) {
+    const n = Number(value);
+    return Number.isFinite(n) ? String(Math.round(n * 10) / 10) : "0";
+  }
+  function valueText(option) { return formatNumber(option && option.value) + (isPercentKey(option && option.key) ? "%" : ""); }
+  function labelOf(option) {
+    const def = defOf(option && option.key);
+    return (def && def.label) || (option && (option.label || option.stat || option.key)) || "Option";
+  }
+  function rangeOf(key) {
+    const def = defOf(key);
+    if (!def || !Array.isArray(def.values) || !def.values.length) return null;
+    return { min: Math.min(...def.values), max: Math.max(...def.values) };
+  }
+  function rangeText(key) {
+    const range = rangeOf(key);
+    if (!range) return "";
+    const unit = isPercentKey(key) ? "%" : "";
+    return range.min === range.max ? `${range.min}${unit}` : `${range.min}\u2013${range.max}${unit}`;
+  }
+  // "max" / "min" only when the option can roll more than one value; a single-value option is "fixed";
+  // anything unknown (legacy items, other keys, values outside the table) is "normal".
+  function tierFor(key, value, item) {
+    const r = rules();
+    if (item && r && typeof r.isV2Item === "function" && !r.isV2Item(item)) return "normal";
+    const range = rangeOf(key);
+    if (!range) return "normal";
+    if (range.min === range.max) return "fixed";
+    const n = Number(value);
+    if (n === range.max) return "max";
+    if (n === range.min) return "min";
+    return "normal";
+  }
+  function tierOf(option, item) { return tierFor(option && option.key, option && option.value, item); }
+
+  const api = Object.freeze({ PERCENT_KEYS, isPercentKey, valueText, labelOf, rangeOf, rangeText, tierFor, tierOf });
+  root.ENCHANT_DISPLAY = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
@@ -21345,10 +21407,9 @@ function BlacksmithPage({equipped,inventory,busy,gold,protectionStones,onEnhance
  const renderGear=slot=>{const it=equipped[slot],selected=selectedEquippedSlot===slot;return /*#__PURE__*/React.createElement("button",{key:slot,type:"button",className:`md-blacksmith-gear-cell ${it.rarity||"common"} ${selected?"selected":""}`,title:itemStatText(it),"aria-pressed":selected,"aria-label":`${SLOT_LABEL[slot]} ${itemDisplayName(it)}`,onClick:()=>chooseEquipped(slot)}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-gear-icon"}, /*#__PURE__*/React.createElement(GameIcon,{item:it,fallback:SLOT_ICON[slot],className:"md-game-icon md-equipped-item-icon",alt:itemDisplayName(it)})), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-gear-name"},itemDisplayName(it)),(Number(it.enhanceLevel)||0)>0&& /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-gear-level"},`+${Number(it.enhanceLevel)||0}`));};
  const renderPlaceholderOptions=()=>/*#__PURE__*/React.createElement("div",{className:"md-blacksmith-options placeholder","aria-hidden":"true"},[0,1,2,3].map(i=>/*#__PURE__*/React.createElement("div",{key:i,className:"md-blacksmith-option empty"},`✦ ช่อง Option ${i+1}`)));
 
- const optUnit=k=>/Pct$|^crit/.test(String(k))?"%":"";
  const toggleLock=async(it,i,v2)=>{if(v2){setLockedSlots(prev=>prev.includes(i)?prev.filter(x=>x!==i):[...prev,i]);return;}if(busy)return;const r=await Promise.resolve(onToggleLock(it.id,i));if(r&&r.ok===false&&r.message)showResult("lock",r);};
- const renderOptions=it=>{const opts=it.empowerSlots||[],next=opts.findIndex(s=>!s),v2=ENHANCEMENT_V2.isV2Item(it);return /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-options"},opts.map((s,i)=>{if(!s)return /*#__PURE__*/React.createElement("div",{key:i,className:"md-blacksmith-option empty"},`ช่อง ${i+1} · ${i===next?"ถัดไป":"ว่าง"}`);const lockedNow=v2?lockedIdx.includes(i):!!s.locked,lockFull=v2&&!lockedNow&&lockedIdx.length>=opts.filter(Boolean).length-1,def=v2?ENHANCEMENT_V2.OPTION_DEFS[s.key]:null,range=def?(def.values.length>1?`${def.values[0]}–${def.values[def.values.length-1]}`:`${def.values[0]}`)+optUnit(s.key):"";return /*#__PURE__*/React.createElement("div",{key:i,className:"md-blacksmith-option filled"}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-option-text"},`${s.icon} +${s.value} ${s.label}`),range&& /*#__PURE__*/React.createElement("small",{className:"md-blacksmith-option-range"},range), /*#__PURE__*/React.createElement("label",{className:`md-blacksmith-lock${lockedNow?" on":""}`,title:lockFull?"ต้องเหลืออย่างน้อย 1 ช่องที่ไม่ล็อก":undefined}, /*#__PURE__*/React.createElement("input",{type:"checkbox",checked:lockedNow,disabled:busy||lockFull,"aria-label":`ล็อก ${s.label}`,onChange:()=>toggleLock(it,i,v2)}), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-lock-icon","aria-hidden":"true"},lockedNow?"🔒":"")));}));};
- const renderOddsRow=(key,tag)=>{const def=ENHANCEMENT_V2.OPTION_DEFS[key];return /*#__PURE__*/React.createElement("div",{key:tag+key,className:"md-blacksmith-odds-row"}, /*#__PURE__*/React.createElement("strong",null,`${def.icon} ${def.label}`), /*#__PURE__*/React.createElement("span",null,def.values.length>1?def.values.map((v,n)=>`+${v}${optUnit(key)} (${def.weights[n]}%)`).join(" · "):`+${def.values[0]}${optUnit(key)}`));};
+ const renderOptions=it=>{const opts=it.empowerSlots||[],next=opts.findIndex(s=>!s),v2=ENHANCEMENT_V2.isV2Item(it);return /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-options"},opts.map((s,i)=>{if(!s)return /*#__PURE__*/React.createElement("div",{key:i,className:"md-blacksmith-option empty"},`ช่อง ${i+1} · ${i===next?"ถัดไป":"ว่าง"}`);const lockedNow=v2?lockedIdx.includes(i):!!s.locked,lockFull=v2&&!lockedNow&&lockedIdx.length>=opts.filter(Boolean).length-1,def=v2?ENHANCEMENT_V2.OPTION_DEFS[s.key]:null,range=def?ENCHANT_DISPLAY.rangeText(s.key):"";return /*#__PURE__*/React.createElement("div",{key:i,className:"md-blacksmith-option filled"}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-option-text"},`${s.icon} `,enchantValueNode(s,it),` ${ENCHANT_DISPLAY.labelOf(s)}`),range&& /*#__PURE__*/React.createElement("small",{className:"md-blacksmith-option-range"},range), /*#__PURE__*/React.createElement("label",{className:`md-blacksmith-lock${lockedNow?" on":""}`,title:lockFull?"ต้องเหลืออย่างน้อย 1 ช่องที่ไม่ล็อก":undefined}, /*#__PURE__*/React.createElement("input",{type:"checkbox",checked:lockedNow,disabled:busy||lockFull,"aria-label":`ล็อก ${s.label}`,onChange:()=>toggleLock(it,i,v2)}), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-lock-icon","aria-hidden":"true"},lockedNow?"🔒":"")));}));};
+ const renderOddsRow=(key,tag)=>{const def=ENHANCEMENT_V2.OPTION_DEFS[key];return /*#__PURE__*/React.createElement("div",{key:tag+key,className:"md-blacksmith-odds-row"}, /*#__PURE__*/React.createElement("strong",null,`${def.icon} ${def.label}`), /*#__PURE__*/React.createElement("span",null,def.values.length>1?def.values.flatMap((v,n)=>[n?" · ":null,/*#__PURE__*/React.createElement("span",{key:n},enchantValueNode({key,value:v}),` (${def.weights[n]}%)`)]):enchantValueNode({key,value:def.values[0]})));};
  const renderOptionInfo=it=>{const pool=ENHANCEMENT_V2.validEmpowerPool(it.type),cur=[...new Set((it.empowerSlots||[]).filter(Boolean).map(s=>s.key))].filter(k=>ENHANCEMENT_V2.OPTION_DEFS[k]);return /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-info-body"}, /*#__PURE__*/React.createElement("h4",null,"Reroll"), /*#__PURE__*/React.createElement("p",null,"เปลี่ยนเฉพาะค่าของออปชันที่ไม่ได้ล็อก ชนิดออปชันยังคงเดิม"),cur.length?cur.map(k=>renderOddsRow(k,"r")): /*#__PURE__*/React.createElement("p",{className:"md-blacksmith-info-empty"},"ยังไม่มีออปชัน"), /*#__PURE__*/React.createElement("h4",null,"Enchant (เปิดช่องใหม่)"), /*#__PURE__*/React.createElement("p",null,`สุ่มชนิดออปชันได้ ${pool.length} แบบ โอกาสเท่ากันทุกชนิด`),pool.map(k=>renderOddsRow(k,"e")));};
  return /*#__PURE__*/React.createElement("main",{className:"md-blacksmith-page"},
   /*#__PURE__*/React.createElement("header",{className:"md-blacksmith-header"},
@@ -28104,14 +28165,12 @@ const INVENTORY_STAT_LABELS = Object.freeze({
 const INVENTORY_STAT_KEYS = Object.freeze(Object.keys(INVENTORY_STAT_LABELS));
 // Enchant-only display names: percent stats carry a % in the name, and every percent value ends with %.
 const ENCHANT_LABEL_OVERRIDES = Object.freeze({ atkPct: "ATK%", defPct: "DEF%", hpPct: "HP%", mpPct: "MP%", critChance: "Crit", critDamage: "Crit DMG" });
-const INVENTORY_PERCENT_KEYS = Object.freeze(["atkPct", "defPct", "hpPct", "mpPct", "dodgeChance", "critChance", "critDamage", "dropBonus"]);
-function inventoryEnchantOptionLabel(option) {
-  const key = String(option?.key || "");
-  return ENCHANT_LABEL_OVERRIDES[key] || option?.label || option?.stat || key || "Option";
-}
-function inventoryEnchantOptionValue(option) {
-  const key = String(option?.key || "");
-  return "+" + (Number(option?.value) || 0) + (INVENTORY_PERCENT_KEYS.includes(key) ? "%" : "");
+function inventoryEnchantOptionLabel(option) { return ENCHANT_DISPLAY.labelOf(option); }
+function inventoryEnchantOptionValue(option) { return ENCHANT_DISPLAY.valueText(option); }
+// One Enchant value as text with its roll tier: blue = highest possible, orange = lowest, white = anything else.
+function enchantValueNode(option, item, key) {
+  const tier = ENCHANT_DISPLAY.tierOf(option, item);
+  return /*#__PURE__*/React.createElement("span", { key, className: "md-enchant-val" + (tier === "max" || tier === "min" ? " " + tier : "") }, ENCHANT_DISPLAY.valueText(option));
 }
 
 function inventoryRawBaseStats(item) {
@@ -28186,9 +28245,8 @@ function inventoryEnchantComparisonEntries(item) {
 
 function inventoryComparisonFormatValue(key, value, signed = false) {
   const number = Math.round((Number(value) || 0) * 10) / 10;
-  const percentKeys = new Set(["atkPct", "defPct", "hpPct", "mpPct", "dodgeChance", "critChance", "critDamage", "dropBonus"]);
   const text = signed && number > 0 ? "+" + number : String(number);
-  return text + (percentKeys.has(key) ? "%" : "");
+  return text + (ENCHANT_DISPLAY.isPercentKey(key) ? "%" : "");
 }
 
 function inventoryComparisonRows(currentItem, nextItem) {
@@ -28491,7 +28549,7 @@ function ItemDetailModal({ detail, currentDetail, currentEquipped, compareRows, 
     !compareRows.length && MYTHIC_V2.signatureText(currentDetail) && /*#__PURE__*/React.createElement("div", { className:"md-inv2-signature" }, `✦ ${MYTHIC_V2.signatureText(currentDetail)}`),
     !compareRows.length && Array.isArray(currentDetail.empowerSlots) && currentDetail.empowerSlots.some(Boolean) && /*#__PURE__*/React.createElement("div", { className:"md-inv2-enchants" },
       /*#__PURE__*/React.createElement("h4", null, "ENCHANT OPTIONS"),
-      currentDetail.empowerSlots.filter(Boolean).map((option,index) => /*#__PURE__*/React.createElement("div", { key:index }, `${option.icon || "✦"} ${inventoryEnchantOptionLabel(option)} ${inventoryEnchantOptionValue(option)}`))),
+      currentDetail.empowerSlots.filter(Boolean).map((option,index) => /*#__PURE__*/React.createElement("div", { key:index }, `${option.icon || "✦"} `, enchantValueNode(option, currentDetail), ` ${inventoryEnchantOptionLabel(option)}`))),
     /*#__PURE__*/React.createElement(ItemComparison, { currentEquipped, currentDetail, compareRows, cp }),
     salvagePreview && /*#__PURE__*/React.createElement("div", { className:"md-inv2-salvage-preview" },
       /*#__PURE__*/React.createElement("strong", null, "Salvage Yield"),
@@ -28756,7 +28814,7 @@ function InventoryOverlay({
           border: s && s.locked ? "1px solid #ffd166" : "1px solid transparent",
           color: s ? "var(--ink)" : "var(--ink-soft)"
         }
-      }, s ? `${s.locked ? "🔒" : ""}${s.icon}+${s.value}` : "◻️"))
+      }, s ? [`${s.locked ? "🔒" : ""}${s.icon} `, enchantValueNode(s, it, "v")] : "◻️"))
     );
   };
 
