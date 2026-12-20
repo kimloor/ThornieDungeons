@@ -41,6 +41,7 @@ const MODULE_ORDER = [
   "systems/enhancement.js",
   "systems/rewardV2.js",
   "systems/enhancementV2.js",
+  "systems/enchantDisplay.js",
   "systems/mythicV2.js",
   "systems/crafting.js",
   "systems/potions.js",
