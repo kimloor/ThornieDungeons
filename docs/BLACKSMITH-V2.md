@@ -1,6 +1,6 @@
 # Blacksmith V2 — Module Separation and UI Redesign
 
-Status: **ACTIVE — Wave 3.1 UI redesign merged; Ver 1.1.67 reference-match pass (§10) Ver 1.1.68 layout/popup follow-up (§11) Ver 1.1.69 compact layout (§12) Ver 1.1.70 lock/odds (§13) Ver 1.1.71 local locks (§15) Ver 1.1.72 enchant highlight (§16) and Ver 1.1.73 pending hammer (§17) published; production visual acceptance pending Owner recheck; final Forge art pending**
+Status: **ACTIVE — Wave 3.1 UI redesign merged; Ver 1.1.67 reference-match pass (§10) Ver 1.1.68 layout/popup follow-up (§11) Ver 1.1.69 compact layout (§12) Ver 1.1.70 lock/odds (§13) Ver 1.1.71 local locks (§15) Ver 1.1.72 enchant highlight (§16) Ver 1.1.73 pending hammer (§17) and Ver 1.1.74 fix (§18) published; production visual acceptance pending Owner recheck; final Forge art pending**
 
 ## 1. Purpose
 
@@ -171,3 +171,12 @@ Owner decisions (2026-11-24; presentation only, same non-change rules as §10):
 - **Where:** `BlacksmithForgeScene.setPending(kind)` (+ `BlacksmithForgeHost.setPending`, `PhaserBlacksmithForgePresentation` prop `pending`). The Phaser layer is mounted as soon as an item is selected so the first press is smooth; idle it is invisible (alpha 0) and fades out ~0.9 s after a resolved animation. CSS fallback: `.md-blacksmith-forge.is-pending` bounces the item. `prefers-reduced-motion`: still hammer, no loop/bounce.
 - Buttons are disabled while a request is pending. The hammer is still the emoji glyph; swap in real art with the Graphics assets later.
 - Tests: `tests/blacksmith-pending-forge.test.js` (scene state machine with a stub Phaser + page contract).
+
+
+## 18. Fix: forge layout, failed-roll popup and reduced motion — Ver 1.1.74 (2026-11-24)
+
+Owner report on Ver 1.1.73: the hammer did not move and the popup of a failed Refine did not close by itself. Root causes (reproduced by mounting the real `BlacksmithPage` from the built bundle in headless Chromium with Phaser 3.90):
+- **Layout:** `PhaserBlacksmithForgePresentation` set inline `position:relative; height:96px`, which overrode the forge CSS (`position:absolute; inset:0`). The Phaser box became a 96px in-flow block that pushed the anvil to the top of the forge and put the hammer in the wrong place. Now the size lives in CSS (`.md-forge-phaser-presentation`, overlay rule uses `width/height:100%`) and the component has no inline style.
+- **Failed roll = resolved outcome:** the client returns `{ ok:false, result, message }` for a failed Refine roll (and for protection/downgrade). The 1s auto-close, the 0.7s popup delay and the minimum hammer time checked `ok` only. A shared `isResolved(kind, res)` now treats `ok` **or** a Refine result with `levelAfter` as resolved; rejections (`{ ok:false, message }` with no result: not enough Gold/materials, server error, busy, no response) still stay until confirmed.
+- **Reduced motion:** with the OS setting "Reduce Motion" on, the hammer was frozen. It now keeps a small, slow swing (no sparks, no camera shake).
+- Verification timeline (real page, simulated latency 1.5s): hammer moving from ~0.1s; failed/successful outcome popup appears and closes ~1s later; rejected request popup stays.

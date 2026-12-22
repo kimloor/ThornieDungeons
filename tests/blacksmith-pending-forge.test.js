@@ -99,11 +99,28 @@ test("a resolved event takes over from pending, is not faded mid-play, and fades
   assert.ok(timers.some(timer => timer.delay === 900), "fade scheduled after the outcome");
 });
 
-test("reduced motion shows a still hammer instead of looping", () => {
+test("reduced motion keeps a small slow swing (no sparks, no shake) instead of freezing", () => {
   const { scene, tweens } = buildScene({ reduceMotion: true });
   scene.setPending("enchant");
-  assert.equal(scene.pendingTween, null);
-  assert.equal(tweens.some(tween => tween.config.repeat === -1), false);
+  assert.ok(scene.pendingTween, "hammer still moves so the wait has feedback");
+  const loop = tweens.find(tween => tween.config.repeat === -1);
+  assert.ok(loop && loop.config.yoyo === true);
+  assert.equal(loop.config.onYoyo, undefined, "no sparks/shake when reduced motion is requested");
+  assert.ok(loop.config.duration >= 250, "slower than the full strike");
+});
+
+test("a failed refine roll (ok:false with a result) counts as a resolved outcome; rejections do not", () => {
+  const page = read("src/ui/blacksmith.js");
+  const source = page.match(/const isResolved=([^;]+);/)[1];
+  const isResolved = new Function(`return ${source};`)();
+  assert.equal(isResolved("enhance", { ok: true, result: { success: true, levelAfter: 7 } }), true);
+  assert.equal(isResolved("enhance", { ok: false, result: { success: false, downgraded: true, levelBefore: 6, levelAfter: 5 } }), true, "failed roll");
+  assert.equal(isResolved("enhance", { ok: false, message: "Gold not enough" }), false, "rejected");
+  assert.equal(isResolved("enhance", { ok: false, result: {} }), false, "no outcome data");
+  assert.equal(isResolved("enhance", null), false);
+  assert.equal(isResolved("reroll", { ok: true, result: {} }), true);
+  assert.equal(isResolved("reroll", { ok: false, message: "busy" }), false);
+  assert.equal(isResolved("empower", { ok: false, result: { levelAfter: 3 } }), false, "only Refine has roll failures");
 });
 
 test("page: hammer starts on press, outcome only after the authoritative result, popup rules", () => {
@@ -115,19 +132,24 @@ test("page: hammer starts on press, outcome only after the authoritative result,
   for (const kind of ["enhance", "enchant", "reroll"]) assert.ok(page.includes(`runPending("${kind}"`), kind);
   assert.equal((page.match(/finally\{setForgePending\(null\);\}/g) || []).length, 3);
   assert.match(page, /const wait=700-\(Date\.now\(\)-t0\)/);
-  assert.match(page, /if\(res&&res\.ok&&\(res\.result\|\|kind!=="enhance"\)\)/);
+  assert.match(page, /if\(isResolved\(kind,res\)\)\{const wait=/);
   // The outcome presentation still starts only from the resolved result.
   assert.ok(page.indexOf('runPending("enhance"') < page.indexOf("setForgePresentation({token:`refine-"));
   // Buttons are blocked while pending; Phaser is mounted early so the first press is smooth.
   assert.match(page, /disabled:busy\|\|!!forgePending/);
   assert.match(page, /\(forgePresentation\|\|forgePending\|\|detailTarget\)&&[^]*PhaserBlacksmithForgePresentation,\{event:forgePresentation\|\|undefined,pending:forgePending\}/);
   // Popup: resolved outcomes (success and roll failure) close after 1s; rejected/unavailable results stay.
-  assert.match(page, /autoCloseMs:ok&&\(x\|\|kind!=="enhance"\)\?1000:0/);
+  assert.match(page, /autoCloseMs:isResolved\(kind,res\)\?1000:0/);
+  assert.match(page, /setTimeout\(\(\)=>setResultPopup\(popup\),isResolved\(kind,res\)\?700:0\)/);
   assert.match(page, /if\(!resultPopup\|\|!resultPopup\.autoCloseMs\)return undefined;const t=setTimeout\(\(\)=>setResultPopup\(null\),resultPopup\.autoCloseMs\)/);
   // Host/component plumbing and the CSS fallback.
   assert.match(host, /function setPending\(kind\)/);
   assert.match(host, /scene\.setPending\(pendingKind\)/);
   assert.match(presentation, /handleRef\.current\?\.setPending\(pending \|\| null\)/);
+  // Layout must come from CSS: an inline position/size would override the forge overlay rule (anvil pushed to the top).
+  assert.doesNotMatch(presentation, /style:\s*\{/);
+  assert.match(styles, /\.md-forge-phaser-presentation \{ position:relative; width:100%; height:96px/);
+  assert.match(styles, /\.md-blacksmith-forge \.md-forge-phaser-presentation \{ position:absolute;inset:0;z-index:2;width:100%;height:100%/);
   assert.match(styles, /\.md-blacksmith-forge\.is-pending \.md-blacksmith-forge-item \{ animation:md-forge-struck/);
   assert.match(styles, /prefers-reduced-motion: reduce\) \{ \.md-blacksmith-forge\.is-pending/);
 });

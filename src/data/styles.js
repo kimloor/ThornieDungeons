@@ -69,7 +69,7 @@ const STYLE = `
 .md-root * { box-sizing: border-box; }
 /* Visible build badge: bump patch version for each user-visible runtime fix. */
 body::after {
-  content: "Ver 1.1.73";
+  content: "Ver 1.1.74";
   position: fixed;
   top: calc(4px + var(--safe-top-eff));
   left: 50%;
@@ -2670,6 +2670,7 @@ body::after {
 .md-anvil-result-success { animation: anvil-success-flash 0.6s ease-out; }
 .md-anvil-result-fail { animation: anvil-fail-shake 0.4s ease-in-out; border-color: #ff5566 !important; }
 .md-blacksmith-icon { font-size: 40px; text-align: center; margin: 6px 0; transition: transform 0.15s ease; }
+.md-forge-phaser-presentation { position:relative; width:100%; height:96px; overflow:hidden; pointer-events:none; }
 .md-forge-phaser-presentation canvas { display:block; width:100% !important; height:100% !important; }
 .md-friend-player-cell { display:flex; align-items:center; gap:6px; min-width:0; }
 .md-friend-online-dot { flex:0 0 auto; }
@@ -3308,7 +3309,7 @@ body > .md-inv2-detail-layer .md-inv2-detail {
 .md-blacksmith-forge-glow { position:absolute;z-index:-1;width:74%;aspect-ratio:1;bottom:-25%;border-radius:50%;background:radial-gradient(circle,rgba(255,128,37,.42),rgba(180,63,32,.12) 42%,transparent 70%);filter:blur(8px);animation:md-blacksmith-ember 2.8s ease-in-out infinite alternate; }
 .md-blacksmith-forge-art { color:#ffd27c;font-size:clamp(58px,16vw,92px);line-height:1;filter:drop-shadow(0 4px 3px rgba(0,0,0,.65)) drop-shadow(0 0 15px rgba(255,137,47,.55));animation:md-blacksmith-hammer 2.4s ease-in-out infinite; }
 .md-blacksmith-forge-caption { margin-top:10px;color:var(--gold);font-size:10px;font-weight:1000;letter-spacing:.2em; }.md-blacksmith-forge-subtitle { max-width:90%;overflow:hidden;color:var(--ink-soft);font-size:9px;text-overflow:ellipsis;white-space:nowrap; }
-.md-blacksmith-forge .md-forge-phaser-presentation { position:absolute;inset:0;z-index:2;pointer-events:none; }
+.md-blacksmith-forge .md-forge-phaser-presentation { position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none; }
 .md-blacksmith-equipped { display:flex;flex-direction:column;min-width:0;padding:8px;border:1px solid rgba(255,209,102,.28);border-radius:16px;background:linear-gradient(180deg,rgba(43,29,66,.96),rgba(18,12,33,.96)); }
 .md-blacksmith-section-title { display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:7px;color:var(--gold);font-size:9px;font-weight:1000;letter-spacing:.08em; }.md-blacksmith-section-title small { color:var(--ink-soft);font-size:8px; }
 .md-blacksmith-gear-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-content:start; }

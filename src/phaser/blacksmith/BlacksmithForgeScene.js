@@ -110,11 +110,11 @@ function createBlacksmithForgeScene(Phaser, { initialEvent, onReady, onError } =
       this.hammer?.setOrigin(0.85, 0.9).setPosition(24, -2).setAngle(40);
       this.stage?.setAlpha(1);
       this.stage?.setScale(1);
-      if (this.reduceMotion || !this.tweens?.add) { this.hammer?.setAngle(-8); return; }
-      this.pendingTween = this.tweens.add({
-        targets: this.hammer, angle: { from: 40, to: -30 }, duration: 130, ease: "Cubic.easeIn", yoyo: true, repeat: -1, repeatDelay: 60,
-        onYoyo: () => this.strikeSparks(kind)
-      });
+      if (!this.tweens?.add) { this.hammer?.setAngle(-8); return; }
+      // Reduced motion keeps a small, slow swing (the feedback is the point) without sparks or camera shake.
+      this.pendingTween = this.tweens.add(this.reduceMotion
+        ? { targets: this.hammer, angle: { from: 14, to: -8 }, duration: 320, ease: "Sine.easeInOut", yoyo: true, repeat: -1 }
+        : { targets: this.hammer, angle: { from: 40, to: -30 }, duration: 130, ease: "Cubic.easeIn", yoyo: true, repeat: -1, repeatDelay: 60, onYoyo: () => this.strikeSparks(kind) });
     }
 
     stopPendingVisuals() {
