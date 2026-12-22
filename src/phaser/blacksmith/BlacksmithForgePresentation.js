@@ -18,5 +18,5 @@ function PhaserBlacksmithForgePresentation({ event, pending, onStatus } = {}) {
   }, []);
   React.useEffect(() => { if (event) void handleRef.current?.present(event); }, [event?.token]);
   React.useEffect(() => { handleRef.current?.setPending(pending || null); }, [pending]);
-  return React.createElement("div", { ref: hostRef, className: "md-forge-phaser-presentation", style: { position: "relative", width: "100%", height: 96, overflow: "hidden", pointerEvents: "none" }, "aria-hidden": "true" });
+  return React.createElement("div", { ref: hostRef, className: "md-forge-phaser-presentation", "aria-hidden": "true" });
 }
