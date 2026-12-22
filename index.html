@@ -13,7 +13,7 @@ Run `node build.js` after source changes. index.html is the single generated app
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="application-version" content="1.1.72" />
+<meta name="application-version" content="1.1.73" />
 <title>ThornieDungeons</title>
 <meta name="theme-color" content="#1B1233" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -207,7 +207,7 @@ const STYLE = `
 .md-root * { box-sizing: border-box; }
 /* Visible build badge: bump patch version for each user-visible runtime fix. */
 body::after {
-  content: "Ver 1.1.72";
+  content: "Ver 1.1.73";
   position: fixed;
   top: calc(4px + var(--safe-top-eff));
   left: 50%;
@@ -3588,6 +3588,10 @@ body > .md-inv2-detail-layer .md-inv2-detail {
 .md-blacksmith-odds-row { display:flex; flex-direction:column; gap:2px; margin-bottom:4px; padding:6px 8px; border:1px solid rgba(154,121,207,.42); border-radius:8px; background:rgba(94,68,132,.18); }
 .md-blacksmith-odds-row strong { color:var(--ink); font-size:11px; }
 .md-blacksmith-odds-row span { color:var(--ink-soft); font-size:10px; line-height:1.35; }
+/* Blacksmith V2.6 (Ver 1.1.73): neutral "waiting for the server" strike while a request is in flight. */
+@keyframes md-forge-struck { 0%,60%,100% { transform:translateX(-50%); } 32% { transform:translateX(-50%) translateY(3px) scale(.96); } }
+.md-blacksmith-forge.is-pending .md-blacksmith-forge-item { animation:md-forge-struck .33s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .md-blacksmith-forge.is-pending .md-blacksmith-forge-item { animation:none; } }
 @media(max-height:800px) {
  .md-blacksmith-page { gap:6px; padding-top:6px; }
  .md-blacksmith-actions button { min-height:46px; }
@@ -8515,14 +8519,16 @@ const INFO_CENTER = {
   // Newest first. Ranges group closely related patch versions. Versions before 1.0.7 have no verifiable record.
   announcements: {
     latest: {
-      version: "1.1.72", date: "2026-11-24", title: "ไฮไลต์ค่า Enchant: สูงสุดสีฟ้า ต่ำสุดสีส้ม",
+      version: "1.1.73", date: "2026-11-24", title: "Blacksmith: ค้อนตีระหว่างรอ และ pop-up ปิดเอง",
       items: [
-        "ค่า Enchant ที่สุ่มได้สูงสุดแสดงเป็นสีฟ้า ต่ำสุดเป็นสีส้ม ค่าอื่นเป็นสีขาว (ออปชันที่มีค่าเดียว เช่น STR +1 เป็นสีขาว)",
-        "แสดงในหน้า Blacksmith, รายการ Enchant ของไอเท็มใน Inventory และตารางค่าที่สุ่มได้ (ปุ่ม ⓘ)",
-        "ตัวเลขออปชันไม่มีเครื่องหมาย + นำหน้า และมี % กำกับเมื่อเป็นค่าเปอร์เซ็นต์"
+        "ตอนกด Refine / Enchant / Reroll ค้อนจะตีทันทีระหว่างรอผลจาก server แล้วจึงแสดงผลสำเร็จหรือล้มเหลว",
+        "pop-up ผลลัพธ์ปิดเองใน 1 วินาที (ทั้งสำเร็จและล้มเหลวตามผลสุ่ม) แตะเพื่อปิดทันทีได้",
+        "ถ้าทรัพยากรไม่พอหรือ server ไม่ตอบสนอง pop-up จะค้างไว้จนกว่าจะกดตกลง"
       ]
     },
     history: [
+      { version: "1.1.72", date: "2026-11-24", title: "ไฮไลต์ค่า Enchant: สูงสุดสีฟ้า ต่ำสุดสีส้ม",
+        items: ["ค่า Enchant ที่สุ่มได้สูงสุดแสดงเป็นสีฟ้า ต่ำสุดเป็นสีส้ม ค่าอื่นเป็นสีขาว (ออปชันที่มีค่าเดียว เช่น STR +1 เป็นสีขาว)", "แสดงในหน้า Blacksmith, รายการ Enchant ของไอเท็มใน Inventory และตารางค่าที่สุ่มได้ (ปุ่ม ⓘ)", "ตัวเลขออปชันไม่มีเครื่องหมาย + นำหน้า และมี % กำกับเมื่อเป็นค่าเปอร์เซ็นต์"] },
       { version: "1.1.71", date: "2026-11-24", title: "Blacksmith: ล็อก Option ทันที ไม่ต้องรอ server",
         items: ["ติ๊กล็อก Option ตอบสนองทันที ไม่ต้องส่งไป server ทุกครั้ง และไม่เกิดข้อความ \"กำลังทำรายการก่อนหน้า\" เมื่อกดเร็ว", "เมื่อเลือกอุปกรณ์ ทุกช่องจะไม่ถูกล็อก และเมื่อติ๊กจะแสดงรูปแม่กุญแจแทนคำว่า \"ล็อก\"", "ค่า Reroll บนปุ่มคำนวณตามจำนวนช่องที่ล็อกทันที ส่วนการล็อกจะถูกส่งไปพร้อมการ Reroll ครั้งเดียว"] },
       { version: "1.1.70", date: "2026-11-24", title: "Blacksmith: ล็อก Option แบบ checkbox และดูค่าที่สุ่มได้",
@@ -16962,6 +16968,11 @@ function createBlacksmithForgeScene(Phaser, { initialEvent, onReady, onError } =
       this.hammer = null;
       this.title = null;
       this.detail = null;
+      this.pendingKind = "";
+      this.pendingTween = null;
+      this.resolvedActive = false;
+      this.fadeTimer = null;
+      this.reduceMotion = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     }
 
     create() {
@@ -16974,6 +16985,7 @@ function createBlacksmithForgeScene(Phaser, { initialEvent, onReady, onError } =
         this.title = this.add.text(0, 28, "", { fontFamily: "system-ui, sans-serif", fontSize: "13px", fontStyle: "bold", color: "#ffffff", align: "center", wordWrap: { width: Math.max(140, width - 20), useAdvancedWrap: true }, maxLines: 2 }).setOrigin(0.5);
         this.detail = this.add.text(0, 50, "", { fontFamily: "system-ui, sans-serif", fontSize: "11px", color: "#ffffff", align: "center" }).setOrigin(0.5);
         this.stage.add([this.hammer, this.title, this.detail]);
+        this.stage.setAlpha(0);
         this.scale.on("resize", this.handleResize, this);
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
         onReady?.({ scene: this });
@@ -16991,10 +17003,13 @@ function createBlacksmithForgeScene(Phaser, { initialEvent, onReady, onError } =
       const token = String(event.token || "");
       if (token && token === this.lastToken) return this.presentationQueue.whenDrained();
       this.lastToken = token;
-      return this.presentationQueue.enqueue({ run: speed => this.playResolvedEvent(event, speed) });
+      this.resolvedActive = true;
+      return this.presentationQueue.enqueue({ run: speed => this.playResolvedEvent(event, speed).then(() => { this.resolvedActive = false; this.scheduleFade(900); }) });
     }
 
     playResolvedEvent(event, speed = 1) {
+      this.cancelFade();
+      this.stopPendingVisuals();
       const kind = String(event.kind || "");
       const outcome = String(event.outcome || "");
       const duration = Math.max(180, Math.round(520 / Math.max(1, Number(speed) || 1)));
@@ -17028,7 +17043,74 @@ function createBlacksmithForgeScene(Phaser, { initialEvent, onReady, onError } =
       });
     }
 
+    // Neutral "waiting for the server" hammer loop. It never shows an outcome: success/fail is only
+    // presented by playResolvedEvent() after the authoritative result arrives.
+    setPending(kind) {
+      if (!this.stage) return;
+      const next = kind ? String(kind) : "";
+      if (next === this.pendingKind) return;
+      this.pendingKind = next;
+      if (!next) {
+        this.stopPendingVisuals();
+        if (!this.resolvedActive) this.scheduleFade(0);
+        return;
+      }
+      this.cancelFade();
+      this.startPendingVisuals(next);
+    }
+
+    startPendingVisuals(kind) {
+      this.stopPendingVisuals();
+      this.title?.setText("");
+      this.detail?.setText("");
+      this.hammer?.setText("\u{1F528}");
+      this.hammer?.setOrigin(0.85, 0.9).setPosition(24, -2).setAngle(40);
+      this.stage?.setAlpha(1);
+      this.stage?.setScale(1);
+      if (this.reduceMotion || !this.tweens?.add) { this.hammer?.setAngle(-8); return; }
+      this.pendingTween = this.tweens.add({
+        targets: this.hammer, angle: { from: 40, to: -30 }, duration: 130, ease: "Cubic.easeIn", yoyo: true, repeat: -1, repeatDelay: 60,
+        onYoyo: () => this.strikeSparks(kind)
+      });
+    }
+
+    stopPendingVisuals() {
+      if (this.pendingTween) { try { this.pendingTween.stop?.(); } catch (error) { /* tween already gone */ } this.pendingTween = null; }
+      this.hammer?.setOrigin(0.5).setPosition(0, -8).setAngle(0);
+    }
+
+    strikeSparks(kind) {
+      if (!this.stage || !this.add?.circle) return;
+      const palettes = { enhance: [0xffd166, 0xff9a3d, 0xfff1c9], enchant: [0xb48cff, 0xff8be8, 0xffffff], reroll: [0x9fdcff, 0xffffff, 0x7ee0a0] };
+      const colors = palettes[kind] || palettes.enhance;
+      const originX = this.stage.x - 2, originY = this.stage.y - 6;
+      for (let index = 0; index < 7; index += 1) {
+        const dot = this.add.circle(originX + (Math.random() * 10 - 5), originY, 2 + Math.random() * 2, colors[index % colors.length], 1);
+        const angle = -Math.PI * (0.1 + Math.random() * 0.8);
+        const distance = 20 + Math.random() * 26;
+        this.tweens.add({ targets: dot, x: dot.x + Math.cos(angle) * distance, y: dot.y + Math.sin(angle) * distance, alpha: 0, scale: 0.2, duration: 220 + Math.random() * 120, ease: "Quad.easeOut", onComplete: () => dot.destroy() });
+      }
+      this.cameras?.main?.shake?.(55, 0.004);
+    }
+
+    cancelFade() {
+      if (this.fadeTimer) { this.fadeTimer.remove?.(false); this.fadeTimer = null; }
+      if (this.stage) this.tweens?.killTweensOf?.(this.stage);
+    }
+
+    scheduleFade(delay) {
+      this.cancelFade();
+      if (!this.stage || !this.time?.delayedCall) return;
+      this.fadeTimer = this.time.delayedCall(delay, () => {
+        this.fadeTimer = null;
+        if (!this.stage || this.pendingKind || this.resolvedActive) return;
+        this.tweens.add({ targets: this.stage, alpha: 0, duration: 260 });
+      });
+    }
+
     shutdown() {
+      this.cancelFade();
+      this.stopPendingVisuals();
       this.scale.off("resize", this.handleResize, this);
       this.presentationQueue?.clear();
       this.vfxManager?.destroy?.();
@@ -17440,12 +17522,13 @@ function createForgePresentationHost({ mountNode, event, onReady, onError, onDes
 
 // ===== phaser/blacksmith/BlacksmithForgeHost.js =====
 // ---------- Blacksmith Dedicated Forge Host ----------
-function createBlacksmithForgeHost({ mountNode, event, onReady, onError, onDestroyed } = {}) {
+function createBlacksmithForgeHost({ mountNode, event, pending, onReady, onError, onDestroyed } = {}) {
   let game = null;
   let scene = null;
   let destroyed = false;
   let resizeObserver = null;
   let currentEvent = event || null;
+  let pendingKind = pending || null;
   function size() { return { width: Math.max(1, Math.round(mountNode?.clientWidth || 1)), height: Math.max(1, Math.round(mountNode?.clientHeight || 1)) }; }
   function resize() { if (!destroyed && game) { const next = size(); game.scale.resize(next.width, next.height); } }
   async function mount() {
@@ -17454,7 +17537,7 @@ function createBlacksmithForgeHost({ mountNode, event, onReady, onError, onDestr
       const Phaser = await THORNIE_PHASER_RUNTIME.load();
       if (destroyed) return;
       const initial = size();
-      const SceneClass = createBlacksmithForgeScene(Phaser, { initialEvent: currentEvent, onReady: payload => { scene = payload?.scene || null; onReady?.({ game, scene, version: THORNIE_PHASER_RUNTIME.version }); }, onError });
+      const SceneClass = createBlacksmithForgeScene(Phaser, { initialEvent: currentEvent, onReady: payload => { scene = payload?.scene || null; if (scene && pendingKind) { try { scene.setPending(pendingKind); } catch (error) { onError?.(error); } } onReady?.({ game, scene, version: THORNIE_PHASER_RUNTIME.version }); }, onError });
       game = new Phaser.Game({ type: Phaser.AUTO, parent: mountNode, width: initial.width, height: initial.height, transparent: true, backgroundColor: "rgba(0,0,0,0)", banner: false, audio: { noAudio: true }, scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH }, render: { antialias: true, pixelArt: false, roundPixels: false }, scene: SceneClass });
       if (typeof ResizeObserver === "function") { resizeObserver = new ResizeObserver(resize); resizeObserver.observe(mountNode); }
     } catch (error) { if (!destroyed) onError?.(error); }
@@ -17464,6 +17547,11 @@ function createBlacksmithForgeHost({ mountNode, event, onReady, onError, onDestr
     if (destroyed || !scene?.present || !currentEvent) return Promise.resolve();
     try { return Promise.resolve(scene.present(currentEvent)); } catch (error) { onError?.(error); return Promise.resolve(); }
   }
+  function setPending(kind) {
+    pendingKind = kind || null;
+    if (destroyed || !scene?.setPending) return;
+    try { scene.setPending(pendingKind); } catch (error) { onError?.(error); }
+  }
   function destroy() {
     if (destroyed) return;
     destroyed = true;
@@ -17472,7 +17560,7 @@ function createBlacksmithForgeHost({ mountNode, event, onReady, onError, onDestr
     try { target?.destroy(true); } catch (error) { console.warn("Phaser Forge teardown failed", error); }
     onDestroyed?.();
   }
-  return Object.freeze({ mount, present, destroy, getScene: () => scene });
+  return Object.freeze({ mount, present, setPending, destroy, getScene: () => scene });
 }
 
 // ===== phaser/ui/PhaserBattlefield.js =====
@@ -17655,14 +17743,14 @@ function PhaserForgePresentation({ event, onStatus } = {}) {
 
 // ===== phaser/blacksmith/BlacksmithForgePresentation.js =====
 // ---------- Blacksmith React Forge Presentation Integration ----------
-function PhaserBlacksmithForgePresentation({ event, onStatus } = {}) {
+function PhaserBlacksmithForgePresentation({ event, pending, onStatus } = {}) {
   const hostRef = React.useRef(null);
   const handleRef = React.useRef(null);
   React.useEffect(() => {
     if (!hostRef.current) return undefined;
     let disposed = false;
     const handle = createBlacksmithForgeHost({
-      mountNode: hostRef.current, event,
+      mountNode: hostRef.current, event, pending,
       onReady: () => { if (!disposed) onStatus?.("ready"); },
       onError: error => { if (!disposed) onStatus?.("error", error); },
       onDestroyed: () => { if (!disposed) onStatus?.("destroyed"); }
@@ -17673,6 +17761,7 @@ function PhaserBlacksmithForgePresentation({ event, onStatus } = {}) {
     return () => { disposed = true; handle.destroy(); handleRef.current = null; };
   }, []);
   React.useEffect(() => { if (event) void handleRef.current?.present(event); }, [event?.token]);
+  React.useEffect(() => { handleRef.current?.setPending(pending || null); }, [pending]);
   return React.createElement("div", { ref: hostRef, className: "md-forge-phaser-presentation", style: { position: "relative", width: "100%", height: 96, overflow: "hidden", pointerEvents: "none" }, "aria-hidden": "true" });
 }
 
@@ -21390,16 +21479,18 @@ function ThornieDungeons() {
 
 // ===== ui/blacksmith.js =====
 function BlacksmithPage({equipped,inventory,busy,gold,protectionStones,onEnhance,onEmpower,onReroll,onToggleLock,onClose,dockProps}) {
- const [selectedEquippedSlot,setSelectedEquippedSlot]=useState(null),[detailExpanded,setDetailExpanded]=useState(true),[resultPopup,setResultPopup]=useState(null),[infoOpen,setInfoOpen]=useState(false),[lockedSlots,setLockedSlots]=useState([]),[animState,setAnimState]=useState(null),[forgePresentation,setForgePresentation]=useState(null),[useProtectionStone,setUseProtectionStone]=useState(false);
+ const [selectedEquippedSlot,setSelectedEquippedSlot]=useState(null),[detailExpanded,setDetailExpanded]=useState(true),[resultPopup,setResultPopup]=useState(null),[infoOpen,setInfoOpen]=useState(false),[lockedSlots,setLockedSlots]=useState([]),[forgePending,setForgePending]=useState(null),[animState,setAnimState]=useState(null),[forgePresentation,setForgePresentation]=useState(null),[useProtectionStone,setUseProtectionStone]=useState(false);
  const forgePresentationTokenRef=useRef(0),animTimerRef=useRef(null),popupTimerRef=useRef(null);
  React.useEffect(()=>()=>{if(popupTimerRef.current)clearTimeout(popupTimerRef.current);if(animTimerRef.current)clearTimeout(animTimerRef.current);},[]);
+ React.useEffect(()=>{if(!resultPopup||!resultPopup.autoCloseMs)return undefined;const t=setTimeout(()=>setResultPopup(null),resultPopup.autoCloseMs);return()=>clearTimeout(t);},[resultPopup]);
  const detailTarget=selectedEquippedSlot?equipped[selectedEquippedSlot]:null,slots=detailTarget?.empowerSlots||[],openSlot=slots.some(s=>!s),filled=slots.filter(Boolean),isV2=detailTarget?ENHANCEMENT_V2.isV2Item(detailTarget):false,lockedIdx=isV2?lockedSlots.filter(i=>!!slots[i]):[],locked=isV2?lockedIdx.length:filled.filter(s=>s.locked).length,canReroll=filled.length>0&&locked<filled.length;
  const playAnim=ok=>{if(animTimerRef.current)clearTimeout(animTimerRef.current);setAnimState(ok?"success":"fail");animTimerRef.current=setTimeout(()=>setAnimState(null),650);};
- const showResult=(kind,res)=>{if(popupTimerRef.current)clearTimeout(popupTimerRef.current);const x=res?.result,ok=!!res?.ok,label=kind==="enhance"?"REFINE":kind==="empower"?"ENCHANT":kind==="reroll"?"REROLL":"BLACKSMITH";let title,success=ok;if(kind==="enhance"&&x){success=!!x.success;title=x.success?"REFINE สำเร็จ":x.protectionConsumed?"REFINE ล้มเหลว · ใช้ Protection Stone":x.downgraded?"REFINE ล้มเหลว · ลดระดับ":"REFINE ล้มเหลว";}else title=ok?`${label} สำเร็จ`:"ทำรายการไม่ได้";const levels=kind==="enhance"&&x&&Number.isFinite(Number(x.levelAfter))?`+${Number(x.levelBefore)||0} → +${Number(x.levelAfter)||0}`:"";const popup={title,tone:success?"success":"fail",levels,message:res?.message||""};popupTimerRef.current=setTimeout(()=>setResultPopup(popup),ok&&(x||kind!=="enhance")?700:0);};
+ const showResult=(kind,res)=>{if(popupTimerRef.current)clearTimeout(popupTimerRef.current);const x=res?.result,ok=!!res?.ok,label=kind==="enhance"?"REFINE":kind==="empower"?"ENCHANT":kind==="reroll"?"REROLL":"BLACKSMITH";let title,success=ok;if(kind==="enhance"&&x){success=!!x.success;title=x.success?"REFINE สำเร็จ":x.protectionConsumed?"REFINE ล้มเหลว · ใช้ Protection Stone":x.downgraded?"REFINE ล้มเหลว · ลดระดับ":"REFINE ล้มเหลว";}else title=ok?`${label} สำเร็จ`:"ทำรายการไม่ได้";const levels=kind==="enhance"&&x&&Number.isFinite(Number(x.levelAfter))?`+${Number(x.levelBefore)||0} → +${Number(x.levelAfter)||0}`:"";const popup={title,tone:success?"success":"fail",levels,message:res?.message||"",autoCloseMs:ok&&(x||kind!=="enhance")?1000:0};popupTimerRef.current=setTimeout(()=>setResultPopup(popup),ok&&(x||kind!=="enhance")?700:0);};
  const chooseEquipped=slot=>{if(!equipped[slot])return;setSelectedEquippedSlot(slot);setDetailExpanded(true);setResultPopup(null);setInfoOpen(false);setLockedSlots([]);setUseProtectionStone(false);};
- const doEnhance=async()=>{if(!detailTarget||busy)return;const res=await Promise.resolve(onEnhance(detailTarget.id,useProtectionStone));showResult("enhance",res);playAnim(res.ok&&!!res.result);if(res?.result&&Number.isFinite(Number(res.result.levelAfter))){const x=res.result;setForgePresentation({token:`refine-${++forgePresentationTokenRef.current}`,kind:"enhance",outcome:x.success?"success":x.protectionConsumed?"protected":x.downgraded?"downgrade":"fail",levelBefore:Number(x.levelBefore)||0,levelAfter:Number(x.levelAfter)||0});}};
- const doEmpower=async()=>{if(!detailTarget||busy||!openSlot)return;const res=await Promise.resolve(onEmpower(detailTarget.id));showResult("empower",res);playAnim(res.ok);if(res.ok)setForgePresentation({token:`enchant-${++forgePresentationTokenRef.current}`,kind:"enchant",outcome:"success",itemName:itemDisplayName(detailTarget)});};
- const doReroll=async()=>{if(!detailTarget||busy||!canReroll)return;const res=await Promise.resolve(onReroll(detailTarget.id,isV2?lockedIdx:undefined));showResult("reroll",res);playAnim(res.ok);if(res.ok)setForgePresentation({token:`reroll-${++forgePresentationTokenRef.current}`,kind:"reroll",outcome:"success",itemName:itemDisplayName(detailTarget)});};
+ const runPending=async(kind,call)=>{const t0=Date.now();setForgePending(kind);const res=await Promise.resolve(call());if(res&&res.ok&&(res.result||kind!=="enhance")){const wait=700-(Date.now()-t0);if(wait>0)await new Promise(r=>setTimeout(r,wait));}return res;};
+ const doEnhance=async()=>{if(!detailTarget||busy||forgePending)return;try{const res=await runPending("enhance",()=>onEnhance(detailTarget.id,useProtectionStone));showResult("enhance",res);playAnim(res.ok&&!!res.result);if(res?.result&&Number.isFinite(Number(res.result.levelAfter))){const x=res.result;setForgePresentation({token:`refine-${++forgePresentationTokenRef.current}`,kind:"enhance",outcome:x.success?"success":x.protectionConsumed?"protected":x.downgraded?"downgrade":"fail",levelBefore:Number(x.levelBefore)||0,levelAfter:Number(x.levelAfter)||0});}}finally{setForgePending(null);}};
+ const doEmpower=async()=>{if(!detailTarget||busy||forgePending||!openSlot)return;try{const res=await runPending("enchant",()=>onEmpower(detailTarget.id));showResult("empower",res);playAnim(res.ok);if(res.ok)setForgePresentation({token:`enchant-${++forgePresentationTokenRef.current}`,kind:"enchant",outcome:"success",itemName:itemDisplayName(detailTarget)});}finally{setForgePending(null);}};
+ const doReroll=async()=>{if(!detailTarget||busy||forgePending||!canReroll)return;try{const res=await runPending("reroll",()=>onReroll(detailTarget.id,isV2?lockedIdx:undefined));showResult("reroll",res);playAnim(res.ok);if(res.ok)setForgePresentation({token:`reroll-${++forgePresentationTokenRef.current}`,kind:"reroll",outcome:"success",itemName:itemDisplayName(detailTarget)});}finally{setForgePending(null);}};
  const equippedSlots=SLOT_ORDER.filter(s=>!!equipped[s]),nextIndex=slots.findIndex(s=>!s);
  const refineCost=detailTarget?(isV2?ENHANCEMENT_V2.enhanceCost(detailTarget):enhanceCost(detailTarget.enhanceLevel||0)):null;
  const enchantCost=detailTarget&&openSlot?(isV2?ENHANCEMENT_V2.empowerOpenCost(detailTarget,nextIndex):empowerCost(nextIndex)):null;
@@ -21418,13 +21509,13 @@ function BlacksmithPage({equipped,inventory,busy,gold,protectionStones,onEnhance
   ),
   /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-scroll"},
   /*#__PURE__*/React.createElement("section",{className:"md-blacksmith-workbench"},
-   /*#__PURE__*/React.createElement("div",{className:`md-blacksmith-forge ${animState?"is-"+animState:""}`},
+   /*#__PURE__*/React.createElement("div",{className:`md-blacksmith-forge ${animState?"is-"+animState:""}${forgePending?" is-pending":""}`},
     /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-forge-glow"}),
     /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-anvil","aria-hidden":"true"}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-anvil-top"}), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-anvil-base"})),
     detailTarget&& /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-forge-item"}, /*#__PURE__*/React.createElement(GameIcon,{item:detailTarget,fallback:SLOT_ICON[detailTarget.type]||"📦",className:"md-game-icon md-forge-item-icon",alt:itemDisplayName(detailTarget)})),
     forgePresentation&& /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-forge-caption"},forgePresentation?.kind==="enhance"?"REFINE":forgePresentation?.kind==="reroll"?"REROLL":forgePresentation?"ENCHANT":"FORGE"),
     /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-forge-subtitle"},detailTarget?itemDisplayName(detailTarget):"เลือกอุปกรณ์เพื่อเริ่มต้น"),
-    forgePresentation&& /*#__PURE__*/React.createElement(PhaserBlacksmithForgePresentation,{event:forgePresentation})),
+    (forgePresentation||forgePending||detailTarget)&& /*#__PURE__*/React.createElement(PhaserBlacksmithForgePresentation,{event:forgePresentation||undefined,pending:forgePending})),
    /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-equipped"},
     /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-section-title"}, /*#__PURE__*/React.createElement("span",null,"EQUIPPED GEAR")),
     equippedSlots.length? /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-gear-grid"},equippedSlots.map(renderGear)): /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-empty-gear"},"ยังไม่มีอุปกรณ์ที่สวมใส่"))),
@@ -21435,8 +21526,8 @@ function BlacksmithPage({equipped,inventory,busy,gold,protectionStones,onEnhance
      ENHANCEMENT_V2.isV2Item(detailTarget)&&(Number(detailTarget.enhanceLevel)||0)>=6&&(Number(detailTarget.enhanceLevel)||0)<ENHANCEMENT_V2.ENHANCE_MAX&& /*#__PURE__*/React.createElement("label",{className:"md-blacksmith-protection"}, /*#__PURE__*/React.createElement("input",{type:"checkbox",checked:useProtectionStone,disabled:busy||(protectionStones||0)<1,onChange:e=>setUseProtectionStone(e.target.checked)}),`ใช้ Protection Stone เมื่อ downgrade (มี ${protectionStones||0})`))
      : /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-body md-blacksmith-empty-detail"}, /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-layout"}, /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-icon placeholder"}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-empty-hammer","aria-hidden":"true"},"⚒")), /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-rows"}, /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-name placeholder"}, /*#__PURE__*/React.createElement("strong",null,"Select equipped equipment")), renderPlaceholderOptions(), /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-unique none"},"Unique detail: -"))))))),
   /*#__PURE__*/React.createElement("section",{className:"md-blacksmith-actions"},
-   /*#__PURE__*/React.createElement("button",{type:"button",className:"md-btn primary md-blacksmith-action-enchant",disabled:busy||!detailTarget||(openSlot?!enchantCost:!canReroll||!rerollCostValue),onClick:openSlot?doEmpower:doReroll}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-icon","aria-hidden":"true"},detailTarget&&!openSlot?"↻":"✦"), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-text"}, /*#__PURE__*/React.createElement("span",null,detailTarget&&!openSlot?"REROLL":"ENCHANT"), /*#__PURE__*/React.createElement("small",null,!detailTarget?"เลือกอุปกรณ์":openSlot?(enchantCost?`${enchantCost.manaOre} Mana Ore · ${enchantCost.gold} Gold`:"ไม่สามารถเสริมพลังได้"):(rerollCostValue?`${rerollCostValue.manaOre} Mana Ore · ${rerollCostValue.gold} Gold`:"ไม่มี Option ให้รีโรล")))),
-   /*#__PURE__*/React.createElement("button",{type:"button",className:"md-btn info md-blacksmith-action-refine",disabled:busy||!detailTarget||(Number(detailTarget.enhanceLevel)||0)>=ENHANCE_MAX,onClick:doEnhance}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-icon","aria-hidden":"true"},"⚒"), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-text"}, /*#__PURE__*/React.createElement("span",null,!detailTarget?"REFINE":(Number(detailTarget.enhanceLevel)||0)>=ENHANCE_MAX?"REFINE MAX":`REFINE +${(Number(detailTarget.enhanceLevel)||0)+1}`), /*#__PURE__*/React.createElement("small",null,refineCost?`${isV2?ENHANCEMENT_V2.enhanceSuccessRate(detailTarget.enhanceLevel||0):enhanceSuccessRate(detailTarget.enhanceLevel||0)}% · ${refineCost.iron} Iron · ${refineCost.gold} Gold`:"เลือกอุปกรณ์")))),
+   /*#__PURE__*/React.createElement("button",{type:"button",className:"md-btn primary md-blacksmith-action-enchant",disabled:busy||!!forgePending||!detailTarget||(openSlot?!enchantCost:!canReroll||!rerollCostValue),onClick:openSlot?doEmpower:doReroll}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-icon","aria-hidden":"true"},detailTarget&&!openSlot?"↻":"✦"), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-text"}, /*#__PURE__*/React.createElement("span",null,detailTarget&&!openSlot?"REROLL":"ENCHANT"), /*#__PURE__*/React.createElement("small",null,!detailTarget?"เลือกอุปกรณ์":openSlot?(enchantCost?`${enchantCost.manaOre} Mana Ore · ${enchantCost.gold} Gold`:"ไม่สามารถเสริมพลังได้"):(rerollCostValue?`${rerollCostValue.manaOre} Mana Ore · ${rerollCostValue.gold} Gold`:"ไม่มี Option ให้รีโรล")))),
+   /*#__PURE__*/React.createElement("button",{type:"button",className:"md-btn info md-blacksmith-action-refine",disabled:busy||!!forgePending||!detailTarget||(Number(detailTarget.enhanceLevel)||0)>=ENHANCE_MAX,onClick:doEnhance}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-icon","aria-hidden":"true"},"⚒"), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-text"}, /*#__PURE__*/React.createElement("span",null,!detailTarget?"REFINE":(Number(detailTarget.enhanceLevel)||0)>=ENHANCE_MAX?"REFINE MAX":`REFINE +${(Number(detailTarget.enhanceLevel)||0)+1}`), /*#__PURE__*/React.createElement("small",null,refineCost?`${isV2?ENHANCEMENT_V2.enhanceSuccessRate(detailTarget.enhanceLevel||0):enhanceSuccessRate(detailTarget.enhanceLevel||0)}% · ${refineCost.iron} Iron · ${refineCost.gold} Gold`:"เลือกอุปกรณ์")))),
   /*#__PURE__*/React.createElement(GameDock,Object.assign({},dockProps||{},{activeKey:"blacksmith"})),
   resultPopup&& /*#__PURE__*/React.createElement("div",{className:"md-inv2-modal-layer md-blacksmith-result-layer",role:"presentation",onClick:()=>setResultPopup(null)}, /*#__PURE__*/React.createElement("div",{className:`md-inv2-popup md-blacksmith-result ${resultPopup.tone}`,role:"alertdialog","aria-modal":"true","aria-label":resultPopup.title,onClick:e=>e.stopPropagation()}, /*#__PURE__*/React.createElement("h3",null,resultPopup.title),resultPopup.levels&& /*#__PURE__*/React.createElement("p",{className:"md-blacksmith-result-levels"},resultPopup.levels),resultPopup.message&& /*#__PURE__*/React.createElement("p",{className:"md-blacksmith-result-msg"},resultPopup.message), /*#__PURE__*/React.createElement("div",{className:"md-inv2-popup-actions"}, /*#__PURE__*/React.createElement("button",{type:"button","data-overlay-initial-focus":"true",onClick:()=>setResultPopup(null)},"ตกลง")))),
   infoOpen&&detailTarget&& /*#__PURE__*/React.createElement("div",{className:"md-inv2-modal-layer md-blacksmith-result-layer",role:"presentation",onClick:()=>setInfoOpen(false)}, /*#__PURE__*/React.createElement("div",{className:"md-inv2-popup md-blacksmith-info",role:"dialog","aria-modal":"true","aria-label":"ออปชันที่สุ่มได้",onClick:e=>e.stopPropagation()}, /*#__PURE__*/React.createElement("h3",null,"ออปชันที่สุ่มได้"),renderOptionInfo(detailTarget), /*#__PURE__*/React.createElement("div",{className:"md-inv2-popup-actions"}, /*#__PURE__*/React.createElement("button",{type:"button",onClick:()=>setInfoOpen(false)},"ปิด")))));

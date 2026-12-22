@@ -69,7 +69,7 @@ const STYLE = `
 .md-root * { box-sizing: border-box; }
 /* Visible build badge: bump patch version for each user-visible runtime fix. */
 body::after {
-  content: "Ver 1.1.72";
+  content: "Ver 1.1.73";
   position: fixed;
   top: calc(4px + var(--safe-top-eff));
   left: 50%;
@@ -3450,6 +3450,10 @@ body > .md-inv2-detail-layer .md-inv2-detail {
 .md-blacksmith-odds-row { display:flex; flex-direction:column; gap:2px; margin-bottom:4px; padding:6px 8px; border:1px solid rgba(154,121,207,.42); border-radius:8px; background:rgba(94,68,132,.18); }
 .md-blacksmith-odds-row strong { color:var(--ink); font-size:11px; }
 .md-blacksmith-odds-row span { color:var(--ink-soft); font-size:10px; line-height:1.35; }
+/* Blacksmith V2.6 (Ver 1.1.73): neutral "waiting for the server" strike while a request is in flight. */
+@keyframes md-forge-struck { 0%,60%,100% { transform:translateX(-50%); } 32% { transform:translateX(-50%) translateY(3px) scale(.96); } }
+.md-blacksmith-forge.is-pending .md-blacksmith-forge-item { animation:md-forge-struck .33s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .md-blacksmith-forge.is-pending .md-blacksmith-forge-item { animation:none; } }
 @media(max-height:800px) {
  .md-blacksmith-page { gap:6px; padding-top:6px; }
  .md-blacksmith-actions button { min-height:46px; }
