@@ -128,7 +128,20 @@
     return Array.from({ length: capacity }, () => rollEmpowerOption(type, rng(), rng()));
   }
   function rerollEmpowerOptionValue(type, option, valueRoll) {
-    return option ? rollEmpowerOptionValue(type, String(option.key || ""), valueRoll, option.locked === true) : null;
+    if (!option) return null;
+    const key = String(option.key || "");
+    const rolled = rollEmpowerOptionValue(type, key, valueRoll, option.locked === true);
+    const def = OPTION_DEFS[key];
+    if (!rolled || def.values.length === 1) return rolled;
+    // A Reroll always changes the value: drop the current one and keep the others' relative weights.
+    const others = def.values.map((value, index) => [value, def.weights[index]]).filter(([value]) => value !== Number(option.value));
+    let cursor = normalizeUnitRoll(valueRoll) * others.reduce((sum, [, weight]) => sum + weight, 0);
+    let next = others[others.length - 1][0];
+    for (const [value, weight] of others) {
+      cursor -= weight;
+      if (cursor < 0) { next = value; break; }
+    }
+    return Object.freeze({ ...rolled, value: next, quality: optionQuality(def, next) });
   }
   // Reroll only changes values, so an option with a single possible value can never change.
   // True when at least one filled, unlocked slot can still produce a different value.

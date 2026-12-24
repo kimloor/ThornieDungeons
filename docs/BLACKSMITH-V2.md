@@ -1,6 +1,6 @@
 # Blacksmith V2 — Module Separation and UI Redesign
 
-Status: **ACTIVE — Wave 3.1 UI redesign merged; Ver 1.1.67 reference-match pass (§10) Ver 1.1.68 layout/popup follow-up (§11) Ver 1.1.69 compact layout (§12) Ver 1.1.70 lock/odds (§13) Ver 1.1.71 local locks (§15) Ver 1.1.72 enchant highlight (§16) Ver 1.1.73 pending hammer (§17) and Ver 1.1.74 fix (§18) published; production visual acceptance pending Owner recheck; final Forge art pending**
+Status: **COMPLETE — Wave 3.1 closed 2026-12-24 (Ver 1.1.76). Pending only: final Forge graphic assets (ChatGPT).**
 
 ## 1. Purpose
 
@@ -187,3 +187,9 @@ Owner report on Ver 1.1.73: the hammer did not move and the popup of a failed Re
 - **Owner rule:** Reroll is blocked when every filled, unlocked slot has a single possible value (STR/VIT/AGI/DEX/LUK). The button is disabled and the Worker answers `400 no_rerollable_option` before spending anything. One rollable unlocked slot allows the Reroll at the unchanged price. Shared check: `hasRerollableSlot`.
 - **Fixed-value rows (Owner rule):** greyed out, no Lock checkbox, never rerolled, and not counted in `lockedCount` (no lock surcharge). At least one rollable slot must stay unlocked. They still count in `filledCount`, so the base price is unchanged.
 - **Verification:** automated tests in `tests/enhancement-v2-api.test.js`; production check pending.
+
+## 20. Reroll always changes the value — Ver 1.1.76 (2026-12-24)
+
+- **Owner rule:** every unlocked, rollable option gets a value different from its current one (higher or lower). The current value is removed from the pool and the remaining weights keep their ratio.
+- **Effect:** options with two values (Crit 1/2%) alternate on every Reroll. Enchant (opening a slot) odds are unchanged; costs are unchanged.
+- **Art hand-off:** the CSS art hook `--bs-forge-art` is ready for the approved Forge image; anvil header icon and gold frame assets are still to come.

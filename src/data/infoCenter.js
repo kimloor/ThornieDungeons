@@ -119,6 +119,13 @@ const INFO_CENTER = {
   // Newest first. Ranges group closely related patch versions. Versions before 1.0.7 have no verifiable record.
   announcements: {
     latest: {
+      version: "1.1.76", date: "2026-12-24", title: "Reroll ได้ค่าใหม่ทุกครั้ง",
+      items: [
+        "Reroll แล้ว Option ที่ไม่ได้ล็อกจะได้ค่าที่ต่างจากเดิมเสมอ อาจสูงขึ้นหรือต่ำลง"
+      ]
+    },
+    history: [
+      {
       version: "1.1.75", date: "2026-12-24", title: "แก้ Reroll ของอุปกรณ์คราฟต์",
       items: [
         "อุปกรณ์ที่คราฟต์มากด Reroll ได้แล้ว",
@@ -126,7 +133,6 @@ const INFO_CENTER = {
         "ถ้าไม่มี Option ที่ Reroll ได้ ปุ่มจะปิด ไม่เสีย Gold และ Mana Ore"
       ]
     },
-    history: [
       {
       version: "1.1.74", date: "2026-11-24", title: "แก้ค้อน Blacksmith และ pop-up ผลตีบวกล้มเหลว",
       items: [
