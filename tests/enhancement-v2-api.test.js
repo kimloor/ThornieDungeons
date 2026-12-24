@@ -986,3 +986,16 @@ test("Fixed options are never counted as locked or rerolled", async () => {
   assert.equal(result.body.mutation.cost.gold, 70);
   assert.deepEqual(state(context).extra.empowerSlots.map(slot => slot && slot.value).slice(0, 3), [1, 8, 1]);
 });
+
+test("Reroll value always differs from the current value", () => {
+  const rules = require("../src/systems/enhancementV2.js");
+  for (const [key, def] of Object.entries(rules.OPTION_DEFS)) {
+    const type = Object.keys(rules.SLOT_POOLS).find(slot => rules.SLOT_POOLS[slot].includes(key));
+    for (const value of def.values) {
+      const seen = new Set();
+      for (let i = 0; i <= 200; i += 1) seen.add(rules.rerollEmpowerOptionValue(type, { key, value, locked: false }, i / 200).value);
+      const expected = def.values.length === 1 ? def.values : def.values.filter(other => other !== value);
+      assert.deepEqual([...seen].sort((a, b) => a - b), [...expected], `${key} from ${value}`);
+    }
+  }
+});

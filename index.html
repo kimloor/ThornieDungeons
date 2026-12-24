@@ -13,7 +13,7 @@ Run `node build.js` after source changes. index.html is the single generated app
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="application-version" content="1.1.75" />
+<meta name="application-version" content="1.1.76" />
 <title>ThornieDungeons</title>
 <meta name="theme-color" content="#1B1233" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -207,7 +207,7 @@ const STYLE = `
 .md-root * { box-sizing: border-box; }
 /* Visible build badge: bump patch version for each user-visible runtime fix. */
 body::after {
-  content: "Ver 1.1.75";
+  content: "Ver 1.1.76";
   position: fixed;
   top: calc(4px + var(--safe-top-eff));
   left: 50%;
@@ -8160,7 +8160,7 @@ const INFO_GUIDE = {
             ["ตัวคูณ", "ตามตัวคูณ Tier (ปีกคิดตัวคูณ 1)"]
           ] },
         { heading: "รีโรลค่า",
-          body: ["รีโรลจะสุ่มเฉพาะค่าตัวเลขของออปชันเดิม ชนิดของออปชันไม่เปลี่ยน ล็อกช่องที่พอใจไว้ได้ แต่ต้องเหลืออย่างน้อย 1 ช่องที่ไม่ล็อก และถ้าช่องที่ไม่ล็อกเป็นค่าคงที่ทั้งหมด (เช่น STR +1) จะรีโรลไม่ได้"],
+          body: ["รีโรลจะสุ่มเฉพาะค่าตัวเลขของออปชันเดิมและได้ค่าที่ต่างจากเดิมทุกครั้ง ชนิดของออปชันไม่เปลี่ยน ล็อกช่องที่พอใจไว้ได้ แต่ต้องเหลืออย่างน้อย 1 ช่องที่ไม่ล็อก และถ้าช่องที่ไม่ล็อกเป็นค่าคงที่ทั้งหมด (เช่น STR +1) จะรีโรลไม่ได้"],
           rows: [
             ["ทอง", "(" + infoGuideF.rerollGoldBase + " + " + infoGuideF.rerollGoldPerFilled + " \u00d7 จำนวนช่องที่มีออปชัน) \u00d7 (1 + " + (infoGuideF.rerollLockExtraPct / 100) + " \u00d7 จำนวนช่องที่ล็อก) \u00d7 ตัวคูณ"],
             ["วัสดุ", "Mana Ore 1 ชิ้น"]
@@ -8523,6 +8523,13 @@ const INFO_CENTER = {
   // Newest first. Ranges group closely related patch versions. Versions before 1.0.7 have no verifiable record.
   announcements: {
     latest: {
+      version: "1.1.76", date: "2026-12-24", title: "Reroll ได้ค่าใหม่ทุกครั้ง",
+      items: [
+        "Reroll แล้ว Option ที่ไม่ได้ล็อกจะได้ค่าที่ต่างจากเดิมเสมอ อาจสูงขึ้นหรือต่ำลง"
+      ]
+    },
+    history: [
+      {
       version: "1.1.75", date: "2026-12-24", title: "แก้ Reroll ของอุปกรณ์คราฟต์",
       items: [
         "อุปกรณ์ที่คราฟต์มากด Reroll ได้แล้ว",
@@ -8530,7 +8537,6 @@ const INFO_CENTER = {
         "ถ้าไม่มี Option ที่ Reroll ได้ ปุ่มจะปิด ไม่เสีย Gold และ Mana Ore"
       ]
     },
-    history: [
       {
       version: "1.1.74", date: "2026-11-24", title: "แก้ค้อน Blacksmith และ pop-up ผลตีบวกล้มเหลว",
       items: [
@@ -11325,7 +11331,20 @@ function rollChestRarity(isEliteBoss, pity = 0) {
     return Array.from({ length: capacity }, () => rollEmpowerOption(type, rng(), rng()));
   }
   function rerollEmpowerOptionValue(type, option, valueRoll) {
-    return option ? rollEmpowerOptionValue(type, String(option.key || ""), valueRoll, option.locked === true) : null;
+    if (!option) return null;
+    const key = String(option.key || "");
+    const rolled = rollEmpowerOptionValue(type, key, valueRoll, option.locked === true);
+    const def = OPTION_DEFS[key];
+    if (!rolled || def.values.length === 1) return rolled;
+    // A Reroll always changes the value: drop the current one and keep the others' relative weights.
+    const others = def.values.map((value, index) => [value, def.weights[index]]).filter(([value]) => value !== Number(option.value));
+    let cursor = normalizeUnitRoll(valueRoll) * others.reduce((sum, [, weight]) => sum + weight, 0);
+    let next = others[others.length - 1][0];
+    for (const [value, weight] of others) {
+      cursor -= weight;
+      if (cursor < 0) { next = value; break; }
+    }
+    return Object.freeze({ ...rolled, value: next, quality: optionQuality(def, next) });
   }
   // Reroll only changes values, so an option with a single possible value can never change.
   // True when at least one filled, unlocked slot can still produce a different value.
@@ -21530,7 +21549,7 @@ function BlacksmithPage({equipped,inventory,busy,gold,protectionStones,onEnhance
  const toggleLock=async(it,i,v2)=>{if(v2){setLockedSlots(prev=>prev.includes(i)?prev.filter(x=>x!==i):[...prev,i]);return;}if(busy)return;const r=await Promise.resolve(onToggleLock(it.id,i));if(r&&r.ok===false&&r.message)showResult("lock",r);};
  const renderOptions=it=>{const opts=it.empowerSlots||[],next=opts.findIndex(s=>!s),v2=ENHANCEMENT_V2.isV2Item(it);return /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-options"},opts.map((s,i)=>{if(!s)return /*#__PURE__*/React.createElement("div",{key:i,className:"md-blacksmith-option empty"},`ช่อง ${i+1} · ${i===next?"ถัดไป":"ว่าง"}`);const fixed=v2&&ENHANCEMENT_V2.isFixedOption(s),lockedNow=v2?lockedIdx.includes(i):!!s.locked,lockFull=v2&&!lockedNow&&lockedIdx.length>=opts.filter(o=>o&&!ENHANCEMENT_V2.isFixedOption(o)).length-1,def=v2?ENHANCEMENT_V2.OPTION_DEFS[s.key]:null,range=def?ENCHANT_DISPLAY.rangeText(s.key):"";return /*#__PURE__*/React.createElement("div",{key:i,className:`md-blacksmith-option filled${fixed?" fixed":""}`,"aria-disabled":fixed||undefined}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-option-text"},`${s.icon} `,enchantValueNode(s,it),` ${ENCHANT_DISPLAY.labelOf(s)}`),range&& /*#__PURE__*/React.createElement("small",{className:"md-blacksmith-option-range"},range),fixed? /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-lock placeholder","aria-hidden":"true"}): /*#__PURE__*/React.createElement("label",{className:`md-blacksmith-lock${lockedNow?" on":""}`,title:lockFull?"ต้องเหลืออย่างน้อย 1 ช่องที่ไม่ล็อก":undefined}, /*#__PURE__*/React.createElement("input",{type:"checkbox",checked:lockedNow,disabled:busy||lockFull,"aria-label":`ล็อก ${s.label}`,onChange:()=>toggleLock(it,i,v2)}), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-lock-icon","aria-hidden":"true"},lockedNow?"🔒":"")));}));};
  const renderOddsRow=(key,tag)=>{const def=ENHANCEMENT_V2.OPTION_DEFS[key];return /*#__PURE__*/React.createElement("div",{key:tag+key,className:"md-blacksmith-odds-row"}, /*#__PURE__*/React.createElement("strong",null,`${def.icon} ${def.label}`), /*#__PURE__*/React.createElement("span",null,def.values.length>1?def.values.flatMap((v,n)=>[n?" · ":null,/*#__PURE__*/React.createElement("span",{key:n},enchantValueNode({key,value:v}),` (${def.weights[n]}%)`)]):enchantValueNode({key,value:def.values[0]})));};
- const renderOptionInfo=it=>{const pool=ENHANCEMENT_V2.validEmpowerPool(it.type),cur=[...new Set((it.empowerSlots||[]).filter(Boolean).map(s=>s.key))].filter(k=>ENHANCEMENT_V2.OPTION_DEFS[k]);return /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-info-body"}, /*#__PURE__*/React.createElement("h4",null,"Reroll"), /*#__PURE__*/React.createElement("p",null,"เปลี่ยนเฉพาะค่าของออปชันที่ไม่ได้ล็อก ชนิดออปชันยังคงเดิม"),cur.length?cur.map(k=>renderOddsRow(k,"r")): /*#__PURE__*/React.createElement("p",{className:"md-blacksmith-info-empty"},"ยังไม่มีออปชัน"), /*#__PURE__*/React.createElement("h4",null,"Enchant (เปิดช่องใหม่)"), /*#__PURE__*/React.createElement("p",null,`สุ่มชนิดออปชันได้ ${pool.length} แบบ โอกาสเท่ากันทุกชนิด`),pool.map(k=>renderOddsRow(k,"e")));};
+ const renderOptionInfo=it=>{const pool=ENHANCEMENT_V2.validEmpowerPool(it.type),cur=[...new Set((it.empowerSlots||[]).filter(Boolean).map(s=>s.key))].filter(k=>ENHANCEMENT_V2.OPTION_DEFS[k]);return /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-info-body"}, /*#__PURE__*/React.createElement("h4",null,"Reroll"), /*#__PURE__*/React.createElement("p",null,"เปลี่ยนเฉพาะค่าของออปชันที่ไม่ได้ล็อก ชนิดออปชันยังคงเดิม และได้ค่าที่ต่างจากเดิมทุกครั้ง โอกาสของค่าเดิมจะเฉลี่ยไปให้ค่าอื่นตามสัดส่วน"),cur.length?cur.map(k=>renderOddsRow(k,"r")): /*#__PURE__*/React.createElement("p",{className:"md-blacksmith-info-empty"},"ยังไม่มีออปชัน"), /*#__PURE__*/React.createElement("h4",null,"Enchant (เปิดช่องใหม่)"), /*#__PURE__*/React.createElement("p",null,`สุ่มชนิดออปชันได้ ${pool.length} แบบ โอกาสเท่ากันทุกชนิด`),pool.map(k=>renderOddsRow(k,"e")));};
  return /*#__PURE__*/React.createElement("main",{className:"md-blacksmith-page"},
   /*#__PURE__*/React.createElement("header",{className:"md-blacksmith-header"},
    /*#__PURE__*/React.createElement("button",{type:"button",className:"md-shared-overlay-back md-blacksmith-back",onClick:onClose,"aria-label":"กลับเมือง"},"‹"),
