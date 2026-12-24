@@ -130,6 +130,13 @@
   function rerollEmpowerOptionValue(type, option, valueRoll) {
     return option ? rollEmpowerOptionValue(type, String(option.key || ""), valueRoll, option.locked === true) : null;
   }
+  // Reroll only changes values, so an option with a single possible value can never change.
+  // True when at least one filled, unlocked slot can still produce a different value.
+  function hasRerollableSlot(slots, lockedIndices) {
+    const locked = Array.isArray(lockedIndices) ? lockedIndices.map(Number) : null;
+    return (Array.isArray(slots) ? slots : []).some((slot, index) =>
+      !!slot && !(locked ? locked.includes(index) : slot.locked) && OPTION_DEFS[slot.key]?.values.length !== 1);
+  }
   function resolveEnhanceAttempt({ level, successRoll, downgradeRoll, protectionRequested, protectionStones }) {
     const current = Math.max(0, Math.min(ENHANCE_MAX, Math.floor(Number(level) || 0)));
     if (current >= ENHANCE_MAX) return Object.freeze({ ok: false, error: "enhance_max" });
@@ -159,7 +166,7 @@
     isV2Item, enhanceSuccessRate, itemTier, wingFamily, enhanceEconomyMultiplier,
     empowerEconomyMultiplier, enhanceCost, empowerCapacity, empowerOpenCost,
     empowerRerollCost, validEmpowerPool, rollEmpowerOption, rollEmpowerOptionValue, fillEmpowerSlots,
-    rerollEmpowerOptionValue, resolveEnhanceAttempt,
+    rerollEmpowerOptionValue, hasRerollableSlot, resolveEnhanceAttempt,
     isValidEmpowerOption
   });
   root.ENHANCEMENT_V2 = api;

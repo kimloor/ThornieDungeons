@@ -55,14 +55,14 @@ test("Inventory order: Sort stores the sorted ids and the overlay receives the o
   assert.equal(applyInventoryOrder(items(["a", "b"]), sorted.map(i => i.id)).length, 2);
 });
 
-test("Ver 1.1.74: visible badge, meta and roadmap are in sync", () => {
+test("Ver 1.1.75: visible badge, meta and roadmap are in sync", () => {
   const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
-  assert.match(read("src/data/styles.js"), /content: "Ver 1\.1\.74"/);
-  assert.match(read("head.html"), /name="application-version" content="1\.1\.74"/);
+  assert.match(read("src/data/styles.js"), /content: "Ver 1\.1\.75"/);
+  assert.match(read("head.html"), /name="application-version" content="1\.1\.75"/);
   // Generated index.html is checked after node build.js by the Frontend Production workflow.
   // The main-branch build job commits that generated output before Battle Core parity runs.
   // Keep this source/version assertion aligned with the production build marker.
-  assert.match(read("docs/ACTIVE-DEVELOPMENT-ROADMAP-V3.md"), /Visible game version\s+Ver 1\.1\.74/);
+  assert.match(read("docs/ACTIVE-DEVELOPMENT-ROADMAP-V3.md"), /Visible game version\s+Ver 1\.1\.75/);
 });
 
 
@@ -92,7 +92,7 @@ test("Blacksmith V2.1 matches the reference layout: Enchant left / Refine right,
   // Enchant (left) comes before Refine (right) and the action bar is not gated on a selection.
   assert.ok(page.indexOf("md-blacksmith-action-enchant") > 0 && page.indexOf("md-blacksmith-action-enchant") < page.indexOf("md-blacksmith-action-refine"));
   assert.doesNotMatch(page, /detailTarget&&\s*\/\*#__PURE__\*\/React\.createElement\("section",\{className:"md-blacksmith-actions"/);
-  assert.match(page, /disabled:busy\|\|!!forgePending\|\|!detailTarget\|\|\(openSlot\?!enchantCost:!canReroll\|\|!rerollCostValue\)/);
+  assert.match(page, /disabled:busy\|\|!!forgePending\|\|!detailTarget\|\|\(openSlot\?!enchantCost:!canReroll\|\|fixedOnly\|\|!rerollCostValue\)/);
   // Detail starts expanded and shows three placeholder option rows until gear is selected.
   assert.match(page, /\[detailExpanded,setDetailExpanded\]=useState\(true\)/);
   assert.match(page, /renderPlaceholderOptions=\(\)=>[\s\S]*?\[0,1,2,3\]\.map/);

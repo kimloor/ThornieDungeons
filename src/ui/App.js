@@ -2319,11 +2319,13 @@ function ThornieDungeons() {
       return { ...previous, diamonds, characters };
     });
   }
-  function blacksmithRequestId(action, itemId) {
+  function blacksmithRequestId(action) {
     const suffix = typeof globalThis.crypto?.randomUUID === "function"
       ? globalThis.crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    return `w3:${action}:${itemId}:${suffix}`;
+    // The item id is sent separately and receipts are stored per item. Keeping it out of the
+    // requestId keeps long ids (crafted gear) under the Worker's 128-character limit.
+    return `w3:${action}:${suffix}`;
   }
   async function mutateLegacyBlacksmith(itemId, mutation) {
     const context = persistenceContextFor(save.characterId);
@@ -2355,7 +2357,7 @@ function ThornieDungeons() {
     const flushed = await persistenceRef.current.flush(context, { retryFailed: true });
     if (!flushed) return { ok: false, message: "บันทึกสถานะก่อนทำรายการไม่สำเร็จ กรุณาลองใหม่" };
     const requestKey = `${mutation.type}:${itemId}:${Number(mutation.expectedVersion) || 0}:${Number(mutation.slotIndex) || 0}:${mutation.useProtectionStone === true ? 1 : 0}:${Array.isArray(mutation.lockedIndices) ? mutation.lockedIndices.join(".") : ""}`;
-    const requestId = blacksmithRequestRef.current.get(requestKey) || blacksmithRequestId(mutation.type, itemId);
+    const requestId = blacksmithRequestRef.current.get(requestKey) || blacksmithRequestId(mutation.type);
     blacksmithRequestRef.current.set(requestKey, requestId);
     const characterId = save.characterId;
     const res = await OPERATIONS.run({ key: `blacksmith:${requestKey}`, group: "inventory", characterId, action: "mutateV2Blacksmith", requestId, conflict: "reject" },
@@ -2373,6 +2375,7 @@ function ThornieDungeons() {
         empower_slots_full: "เสริมพลังครบทุกช่องแล้ว",
         cannot_lock_all_empower_slots: "ต้องเหลืออย่างน้อย 1 ช่องที่ปลดล็อกสำหรับรีโรล",
         all_empower_slots_locked: "ล็อกไว้ทุกออฟชั่นแล้ว ไม่มีช่องให้รีโรล",
+        no_rerollable_option: "Option ที่ไม่ได้ล็อกเป็นค่าคงที่ทั้งหมด รีโรลแล้วค่าไม่เปลี่ยน",
         wing_empower_economy_unresolved: "Empower ของปีก Raid ยังไม่พร้อม",
         blacksmith_conflict: "สถานะไอเทมเปลี่ยนแล้ว กรุณาลองใหม่",
         blacksmith_version_conflict: "สถานะไอเทมเปลี่ยนแล้ว กรุณาโหลดสถานะล่าสุด"

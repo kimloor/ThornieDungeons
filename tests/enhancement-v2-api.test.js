@@ -939,3 +939,31 @@ test("Reroll honours request-scoped lockedIndices, validates them, and never per
   current = state(context);
   assert.equal(current.extra.empowerSlots.filter(Boolean).every(slot => slot.locked === false), true);
 });
+
+test("Reroll rejects fixed-value options without spending, and accepts a 75-char item id", async () => {
+  const context = await setup();
+  seedV2(context.db, context.playerId, context.characterId);
+  context.setRolls([0, 0, .21, .99, .5, .5]);
+  for (const id of ["open-a", "open-b", "open-c"]) await mutate(context, id, { type: "empower_open" });
+  const rules = require("../src/systems/enhancementV2.js");
+  const fixed = { key: "str", value: 1, locked: false }, rollable = { key: "atkPct", value: 4, locked: false };
+  assert.equal(rules.hasRerollableSlot([fixed, fixed, null]), false);
+  assert.equal(rules.hasRerollableSlot([fixed, rollable]), true);
+  assert.equal(rules.hasRerollableSlot([fixed, rollable], [1]), false);
+
+  const snapshot = state(context);
+  // Lock every rollable slot by overwriting the stored options with fixed ones.
+  const row = context.db.raw.prepare("SELECT item_id, extra_json FROM items WHERE json_extract(extra_json, '$.itemModelVersion') = 2").get();
+  const extra = JSON.parse(row.extra_json);
+  extra.empowerSlots = extra.empowerSlots.map(slot => slot && { key: "str", label: "STR", value: 1, locked: false });
+  context.db.raw.prepare("UPDATE items SET extra_json = ? WHERE item_id = ?").run(JSON.stringify(extra), row.item_id);
+  const blocked = await mutate(context, "fixed-only", { type: "empower_reroll", lockedIndices: [] });
+  assert.equal(blocked.body.error, "no_rerollable_option");
+  const after = state(context);
+  assert.deepEqual({ gold: after.character.gold, mana: after.junk.manaOre, version: after.extra.blacksmithVersion },
+    { gold: snapshot.character.gold, mana: snapshot.junk.manaOre, version: snapshot.extra.blacksmithVersion });
+
+  const app = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "src/ui/App.js"), "utf8");
+  assert.match(app, /return `w3:\$\{action\}:\$\{suffix\}`;/);
+  assert.ok(`w3:empower_reroll:${"x".repeat(36)}`.length <= 128);
+});

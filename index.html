@@ -13,7 +13,7 @@ Run `node build.js` after source changes. index.html is the single generated app
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="application-version" content="1.1.74" />
+<meta name="application-version" content="1.1.75" />
 <title>ThornieDungeons</title>
 <meta name="theme-color" content="#1B1233" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -207,7 +207,7 @@ const STYLE = `
 .md-root * { box-sizing: border-box; }
 /* Visible build badge: bump patch version for each user-visible runtime fix. */
 body::after {
-  content: "Ver 1.1.74";
+  content: "Ver 1.1.75";
   position: fixed;
   top: calc(4px + var(--safe-top-eff));
   left: 50%;
@@ -5583,6 +5583,7 @@ const ERROR_KIND_BY_CODE = Object.freeze({
   cannot_block_self: "business",
   cannot_lock_all_empower_slots: "business",
   cannot_request_self: "business",
+  no_rerollable_option: "business",
   character_not_found: "business",
   donation_item_not_allowed: "business",
   dungeon_floor_locked: "business",
@@ -8157,7 +8158,7 @@ const INFO_GUIDE = {
             ["ตัวคูณ", "ตามตัวคูณ Tier (ปีกคิดตัวคูณ 1)"]
           ] },
         { heading: "รีโรลค่า",
-          body: ["รีโรลจะสุ่มเฉพาะค่าตัวเลขของออปชันเดิม ชนิดของออปชันไม่เปลี่ยน ล็อกช่องที่พอใจไว้ได้ แต่ต้องเหลืออย่างน้อย 1 ช่องที่ไม่ล็อก"],
+          body: ["รีโรลจะสุ่มเฉพาะค่าตัวเลขของออปชันเดิม ชนิดของออปชันไม่เปลี่ยน ล็อกช่องที่พอใจไว้ได้ แต่ต้องเหลืออย่างน้อย 1 ช่องที่ไม่ล็อก และถ้าช่องที่ไม่ล็อกเป็นค่าคงที่ทั้งหมด (เช่น STR +1) จะรีโรลไม่ได้"],
           rows: [
             ["ทอง", "(" + infoGuideF.rerollGoldBase + " + " + infoGuideF.rerollGoldPerFilled + " \u00d7 จำนวนช่องที่มีออปชัน) \u00d7 (1 + " + (infoGuideF.rerollLockExtraPct / 100) + " \u00d7 จำนวนช่องที่ล็อก) \u00d7 ตัวคูณ"],
             ["วัสดุ", "Mana Ore 1 ชิ้น"]
@@ -8520,6 +8521,14 @@ const INFO_CENTER = {
   // Newest first. Ranges group closely related patch versions. Versions before 1.0.7 have no verifiable record.
   announcements: {
     latest: {
+      version: "1.1.75", date: "2026-12-24", title: "แก้ Reroll ของอุปกรณ์คราฟต์",
+      items: [
+        "อุปกรณ์ที่คราฟต์มากด Reroll ได้แล้ว",
+        "ถ้า Option ที่ไม่ได้ล็อกเป็นค่าคงที่ทั้งหมด ปุ่ม Reroll จะปิด ไม่เสีย Gold และ Mana Ore"
+      ]
+    },
+    history: [
+      {
       version: "1.1.74", date: "2026-11-24", title: "แก้ค้อน Blacksmith และ pop-up ผลตีบวกล้มเหลว",
       items: [
         "แก้ตำแหน่งโรงตีเหล็กที่เพี้ยน (ทั่งลอยขึ้นด้านบน) ทำให้ค้อนตีบนไอเท็มและทั่งได้ถูกต้อง",
@@ -8527,7 +8536,6 @@ const INFO_CENTER = {
         "ถ้าเปิด \"ลดการเคลื่อนไหว\" ในเครื่อง ค้อนยังแกว่งเบา ๆ ระหว่างรอผล (ไม่มีประกายและไม่สั่น)"
       ]
     },
-    history: [
       { version: "1.1.73", date: "2026-11-24", title: "Blacksmith: ค้อนตีระหว่างรอ และ pop-up ปิดเอง",
         items: ["ตอนกด Refine / Enchant / Reroll ค้อนจะตีทันทีระหว่างรอผลจาก server แล้วจึงแสดงผลสำเร็จหรือล้มเหลว", "pop-up ผลลัพธ์ปิดเองใน 1 วินาที (ทั้งสำเร็จและล้มเหลวตามผลสุ่ม) แตะเพื่อปิดทันทีได้", "ถ้าทรัพยากรไม่พอหรือ server ไม่ตอบสนอง pop-up จะค้างไว้จนกว่าจะกดตกลง"] },
       { version: "1.1.72", date: "2026-11-24", title: "ไฮไลต์ค่า Enchant: สูงสุดสีฟ้า ต่ำสุดสีส้ม",
@@ -11316,6 +11324,13 @@ function rollChestRarity(isEliteBoss, pity = 0) {
   function rerollEmpowerOptionValue(type, option, valueRoll) {
     return option ? rollEmpowerOptionValue(type, String(option.key || ""), valueRoll, option.locked === true) : null;
   }
+  // Reroll only changes values, so an option with a single possible value can never change.
+  // True when at least one filled, unlocked slot can still produce a different value.
+  function hasRerollableSlot(slots, lockedIndices) {
+    const locked = Array.isArray(lockedIndices) ? lockedIndices.map(Number) : null;
+    return (Array.isArray(slots) ? slots : []).some((slot, index) =>
+      !!slot && !(locked ? locked.includes(index) : slot.locked) && OPTION_DEFS[slot.key]?.values.length !== 1);
+  }
   function resolveEnhanceAttempt({ level, successRoll, downgradeRoll, protectionRequested, protectionStones }) {
     const current = Math.max(0, Math.min(ENHANCE_MAX, Math.floor(Number(level) || 0)));
     if (current >= ENHANCE_MAX) return Object.freeze({ ok: false, error: "enhance_max" });
@@ -11345,7 +11360,7 @@ function rollChestRarity(isEliteBoss, pity = 0) {
     isV2Item, enhanceSuccessRate, itemTier, wingFamily, enhanceEconomyMultiplier,
     empowerEconomyMultiplier, enhanceCost, empowerCapacity, empowerOpenCost,
     empowerRerollCost, validEmpowerPool, rollEmpowerOption, rollEmpowerOptionValue, fillEmpowerSlots,
-    rerollEmpowerOptionValue, resolveEnhanceAttempt,
+    rerollEmpowerOptionValue, hasRerollableSlot, resolveEnhanceAttempt,
     isValidEmpowerOption
   });
   root.ENHANCEMENT_V2 = api;
@@ -20480,11 +20495,13 @@ function ThornieDungeons() {
       return { ...previous, diamonds, characters };
     });
   }
-  function blacksmithRequestId(action, itemId) {
+  function blacksmithRequestId(action) {
     const suffix = typeof globalThis.crypto?.randomUUID === "function"
       ? globalThis.crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    return `w3:${action}:${itemId}:${suffix}`;
+    // The item id is sent separately and receipts are stored per item. Keeping it out of the
+    // requestId keeps long ids (crafted gear) under the Worker's 128-character limit.
+    return `w3:${action}:${suffix}`;
   }
   async function mutateLegacyBlacksmith(itemId, mutation) {
     const context = persistenceContextFor(save.characterId);
@@ -20516,7 +20533,7 @@ function ThornieDungeons() {
     const flushed = await persistenceRef.current.flush(context, { retryFailed: true });
     if (!flushed) return { ok: false, message: "บันทึกสถานะก่อนทำรายการไม่สำเร็จ กรุณาลองใหม่" };
     const requestKey = `${mutation.type}:${itemId}:${Number(mutation.expectedVersion) || 0}:${Number(mutation.slotIndex) || 0}:${mutation.useProtectionStone === true ? 1 : 0}:${Array.isArray(mutation.lockedIndices) ? mutation.lockedIndices.join(".") : ""}`;
-    const requestId = blacksmithRequestRef.current.get(requestKey) || blacksmithRequestId(mutation.type, itemId);
+    const requestId = blacksmithRequestRef.current.get(requestKey) || blacksmithRequestId(mutation.type);
     blacksmithRequestRef.current.set(requestKey, requestId);
     const characterId = save.characterId;
     const res = await OPERATIONS.run({ key: `blacksmith:${requestKey}`, group: "inventory", characterId, action: "mutateV2Blacksmith", requestId, conflict: "reject" },
@@ -20534,6 +20551,7 @@ function ThornieDungeons() {
         empower_slots_full: "เสริมพลังครบทุกช่องแล้ว",
         cannot_lock_all_empower_slots: "ต้องเหลืออย่างน้อย 1 ช่องที่ปลดล็อกสำหรับรีโรล",
         all_empower_slots_locked: "ล็อกไว้ทุกออฟชั่นแล้ว ไม่มีช่องให้รีโรล",
+        no_rerollable_option: "Option ที่ไม่ได้ล็อกเป็นค่าคงที่ทั้งหมด รีโรลแล้วค่าไม่เปลี่ยน",
         wing_empower_economy_unresolved: "Empower ของปีก Raid ยังไม่พร้อม",
         blacksmith_conflict: "สถานะไอเทมเปลี่ยนแล้ว กรุณาลองใหม่",
         blacksmith_version_conflict: "สถานะไอเทมเปลี่ยนแล้ว กรุณาโหลดสถานะล่าสุด"
@@ -21486,7 +21504,7 @@ function BlacksmithPage({equipped,inventory,busy,gold,protectionStones,onEnhance
  const forgePresentationTokenRef=useRef(0),animTimerRef=useRef(null),popupTimerRef=useRef(null);
  React.useEffect(()=>()=>{if(popupTimerRef.current)clearTimeout(popupTimerRef.current);if(animTimerRef.current)clearTimeout(animTimerRef.current);},[]);
  React.useEffect(()=>{if(!resultPopup||!resultPopup.autoCloseMs)return undefined;const t=setTimeout(()=>setResultPopup(null),resultPopup.autoCloseMs);return()=>clearTimeout(t);},[resultPopup]);
- const detailTarget=selectedEquippedSlot?equipped[selectedEquippedSlot]:null,slots=detailTarget?.empowerSlots||[],openSlot=slots.some(s=>!s),filled=slots.filter(Boolean),isV2=detailTarget?ENHANCEMENT_V2.isV2Item(detailTarget):false,lockedIdx=isV2?lockedSlots.filter(i=>!!slots[i]):[],locked=isV2?lockedIdx.length:filled.filter(s=>s.locked).length,canReroll=filled.length>0&&locked<filled.length;
+ const detailTarget=selectedEquippedSlot?equipped[selectedEquippedSlot]:null,slots=detailTarget?.empowerSlots||[],openSlot=slots.some(s=>!s),filled=slots.filter(Boolean),isV2=detailTarget?ENHANCEMENT_V2.isV2Item(detailTarget):false,lockedIdx=isV2?lockedSlots.filter(i=>!!slots[i]):[],locked=isV2?lockedIdx.length:filled.filter(s=>s.locked).length,canReroll=filled.length>0&&locked<filled.length,fixedOnly=isV2&&canReroll&&!ENHANCEMENT_V2.hasRerollableSlot(slots,lockedIdx);
  const playAnim=ok=>{if(animTimerRef.current)clearTimeout(animTimerRef.current);setAnimState(ok?"success":"fail");animTimerRef.current=setTimeout(()=>setAnimState(null),650);};
  const isResolved=(kind,res)=>!!res&&(!!res.ok||(kind==="enhance"&&!!res.result&&Number.isFinite(Number(res.result.levelAfter))));
  const showResult=(kind,res)=>{if(popupTimerRef.current)clearTimeout(popupTimerRef.current);const x=res?.result,ok=!!res?.ok,label=kind==="enhance"?"REFINE":kind==="empower"?"ENCHANT":kind==="reroll"?"REROLL":"BLACKSMITH";let title,success=ok;if(kind==="enhance"&&x){success=!!x.success;title=x.success?"REFINE สำเร็จ":x.protectionConsumed?"REFINE ล้มเหลว · ใช้ Protection Stone":x.downgraded?"REFINE ล้มเหลว · ลดระดับ":"REFINE ล้มเหลว";}else title=ok?`${label} สำเร็จ`:"ทำรายการไม่ได้";const levels=kind==="enhance"&&x&&Number.isFinite(Number(x.levelAfter))?`+${Number(x.levelBefore)||0} → +${Number(x.levelAfter)||0}`:"";const popup={title,tone:success?"success":"fail",levels,message:res?.message||"",autoCloseMs:isResolved(kind,res)?1000:0};popupTimerRef.current=setTimeout(()=>setResultPopup(popup),isResolved(kind,res)?700:0);};
@@ -21494,7 +21512,7 @@ function BlacksmithPage({equipped,inventory,busy,gold,protectionStones,onEnhance
  const runPending=async(kind,call)=>{const t0=Date.now();setForgePending(kind);const res=await Promise.resolve(call());if(isResolved(kind,res)){const wait=700-(Date.now()-t0);if(wait>0)await new Promise(r=>setTimeout(r,wait));}return res;};
  const doEnhance=async()=>{if(!detailTarget||busy||forgePending)return;try{const res=await runPending("enhance",()=>onEnhance(detailTarget.id,useProtectionStone));showResult("enhance",res);playAnim(res.ok&&!!res.result);if(res?.result&&Number.isFinite(Number(res.result.levelAfter))){const x=res.result;setForgePresentation({token:`refine-${++forgePresentationTokenRef.current}`,kind:"enhance",outcome:x.success?"success":x.protectionConsumed?"protected":x.downgraded?"downgrade":"fail",levelBefore:Number(x.levelBefore)||0,levelAfter:Number(x.levelAfter)||0});}}finally{setForgePending(null);}};
  const doEmpower=async()=>{if(!detailTarget||busy||forgePending||!openSlot)return;try{const res=await runPending("enchant",()=>onEmpower(detailTarget.id));showResult("empower",res);playAnim(res.ok);if(res.ok)setForgePresentation({token:`enchant-${++forgePresentationTokenRef.current}`,kind:"enchant",outcome:"success",itemName:itemDisplayName(detailTarget)});}finally{setForgePending(null);}};
- const doReroll=async()=>{if(!detailTarget||busy||forgePending||!canReroll)return;try{const res=await runPending("reroll",()=>onReroll(detailTarget.id,isV2?lockedIdx:undefined));showResult("reroll",res);playAnim(res.ok);if(res.ok)setForgePresentation({token:`reroll-${++forgePresentationTokenRef.current}`,kind:"reroll",outcome:"success",itemName:itemDisplayName(detailTarget)});}finally{setForgePending(null);}};
+ const doReroll=async()=>{if(!detailTarget||busy||forgePending||!canReroll||fixedOnly)return;try{const res=await runPending("reroll",()=>onReroll(detailTarget.id,isV2?lockedIdx:undefined));showResult("reroll",res);playAnim(res.ok);if(res.ok)setForgePresentation({token:`reroll-${++forgePresentationTokenRef.current}`,kind:"reroll",outcome:"success",itemName:itemDisplayName(detailTarget)});}finally{setForgePending(null);}};
  const equippedSlots=SLOT_ORDER.filter(s=>!!equipped[s]),nextIndex=slots.findIndex(s=>!s);
  const refineCost=detailTarget?(isV2?ENHANCEMENT_V2.enhanceCost(detailTarget):enhanceCost(detailTarget.enhanceLevel||0)):null;
  const enchantCost=detailTarget&&openSlot?(isV2?ENHANCEMENT_V2.empowerOpenCost(detailTarget,nextIndex):empowerCost(nextIndex)):null;
@@ -21530,7 +21548,7 @@ function BlacksmithPage({equipped,inventory,busy,gold,protectionStones,onEnhance
      ENHANCEMENT_V2.isV2Item(detailTarget)&&(Number(detailTarget.enhanceLevel)||0)>=6&&(Number(detailTarget.enhanceLevel)||0)<ENHANCEMENT_V2.ENHANCE_MAX&& /*#__PURE__*/React.createElement("label",{className:"md-blacksmith-protection"}, /*#__PURE__*/React.createElement("input",{type:"checkbox",checked:useProtectionStone,disabled:busy||(protectionStones||0)<1,onChange:e=>setUseProtectionStone(e.target.checked)}),`ใช้ Protection Stone เมื่อ downgrade (มี ${protectionStones||0})`))
      : /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-body md-blacksmith-empty-detail"}, /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-layout"}, /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-icon placeholder"}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-empty-hammer","aria-hidden":"true"},"⚒")), /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-rows"}, /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-detail-name placeholder"}, /*#__PURE__*/React.createElement("strong",null,"Select equipped equipment")), renderPlaceholderOptions(), /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-unique none"},"Unique detail: -"))))))),
   /*#__PURE__*/React.createElement("section",{className:"md-blacksmith-actions"},
-   /*#__PURE__*/React.createElement("button",{type:"button",className:"md-btn primary md-blacksmith-action-enchant",disabled:busy||!!forgePending||!detailTarget||(openSlot?!enchantCost:!canReroll||!rerollCostValue),onClick:openSlot?doEmpower:doReroll}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-icon","aria-hidden":"true"},detailTarget&&!openSlot?"↻":"✦"), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-text"}, /*#__PURE__*/React.createElement("span",null,detailTarget&&!openSlot?"REROLL":"ENCHANT"), /*#__PURE__*/React.createElement("small",null,!detailTarget?"เลือกอุปกรณ์":openSlot?(enchantCost?`${enchantCost.manaOre} Mana Ore · ${enchantCost.gold} Gold`:"ไม่สามารถเสริมพลังได้"):(rerollCostValue?`${rerollCostValue.manaOre} Mana Ore · ${rerollCostValue.gold} Gold`:"ไม่มี Option ให้รีโรล")))),
+   /*#__PURE__*/React.createElement("button",{type:"button",className:"md-btn primary md-blacksmith-action-enchant",disabled:busy||!!forgePending||!detailTarget||(openSlot?!enchantCost:!canReroll||fixedOnly||!rerollCostValue),onClick:openSlot?doEmpower:doReroll}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-icon","aria-hidden":"true"},detailTarget&&!openSlot?"↻":"✦"), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-text"}, /*#__PURE__*/React.createElement("span",null,detailTarget&&!openSlot?"REROLL":"ENCHANT"), /*#__PURE__*/React.createElement("small",null,!detailTarget?"เลือกอุปกรณ์":openSlot?(enchantCost?`${enchantCost.manaOre} Mana Ore · ${enchantCost.gold} Gold`:"ไม่สามารถเสริมพลังได้"):fixedOnly?"ค่าคงที่ รีโรลไม่ได้":(rerollCostValue?`${rerollCostValue.manaOre} Mana Ore · ${rerollCostValue.gold} Gold`:"ไม่มี Option ให้รีโรล")))),
    /*#__PURE__*/React.createElement("button",{type:"button",className:"md-btn info md-blacksmith-action-refine",disabled:busy||!!forgePending||!detailTarget||(Number(detailTarget.enhanceLevel)||0)>=ENHANCE_MAX,onClick:doEnhance}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-icon","aria-hidden":"true"},"⚒"), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-action-text"}, /*#__PURE__*/React.createElement("span",null,!detailTarget?"REFINE":(Number(detailTarget.enhanceLevel)||0)>=ENHANCE_MAX?"REFINE MAX":`REFINE +${(Number(detailTarget.enhanceLevel)||0)+1}`), /*#__PURE__*/React.createElement("small",null,refineCost?`${isV2?ENHANCEMENT_V2.enhanceSuccessRate(detailTarget.enhanceLevel||0):enhanceSuccessRate(detailTarget.enhanceLevel||0)}% · ${refineCost.iron} Iron · ${refineCost.gold} Gold`:"เลือกอุปกรณ์")))),
   /*#__PURE__*/React.createElement(GameDock,Object.assign({},dockProps||{},{activeKey:"blacksmith"})),
   resultPopup&& /*#__PURE__*/React.createElement("div",{className:"md-inv2-modal-layer md-blacksmith-result-layer",role:"presentation",onClick:()=>setResultPopup(null)}, /*#__PURE__*/React.createElement("div",{className:`md-inv2-popup md-blacksmith-result ${resultPopup.tone}`,role:"alertdialog","aria-modal":"true","aria-label":resultPopup.title,onClick:e=>e.stopPropagation()}, /*#__PURE__*/React.createElement("h3",null,resultPopup.title),resultPopup.levels&& /*#__PURE__*/React.createElement("p",{className:"md-blacksmith-result-levels"},resultPopup.levels),resultPopup.message&& /*#__PURE__*/React.createElement("p",{className:"md-blacksmith-result-msg"},resultPopup.message), /*#__PURE__*/React.createElement("div",{className:"md-inv2-popup-actions"}, /*#__PURE__*/React.createElement("button",{type:"button","data-overlay-initial-focus":"true",onClick:()=>setResultPopup(null)},"ตกลง")))),

@@ -147,6 +147,7 @@ const ERROR_KIND_BY_CODE = Object.freeze({
   cannot_block_self: "business",
   cannot_lock_all_empower_slots: "business",
   cannot_request_self: "business",
+  no_rerollable_option: "business",
   character_not_found: "business",
   donation_item_not_allowed: "business",
   dungeon_floor_locked: "business",
