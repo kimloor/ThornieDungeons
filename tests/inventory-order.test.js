@@ -186,7 +186,7 @@ test("Blacksmith V2.5: V2 locks are local (no server call per tick), shown as a 
   // Padlock replaces the text label; the last unlocked slot cannot be ticked.
   assert.match(page, /md-blacksmith-lock-icon[^)]*\},lockedNow\?"\\u{1F512}":""|md-blacksmith-lock-icon[^)]*\},lockedNow\?"[^"]+":""/);
   assert.doesNotMatch(page, /"ล็อก"\)/);
-  assert.match(page, /lockFull=v2&&!lockedNow&&lockedIdx\.length>=opts\.filter\(Boolean\)\.length-1/);
+  assert.match(page, /lockFull=v2&&!lockedNow&&lockedIdx\.length>=opts\.filter\(o=>o&&!ENHANCEMENT_V2\.isFixedOption\(o\)\)\.length-1/);
   // Reroll cost/availability use the local lock count and the list goes to the server with the Reroll.
   assert.match(page, /locked=isV2\?lockedIdx\.length:filled\.filter\(s=>s\.locked\)\.length/);
   assert.match(app, /function rerollEmpowerItem\(itemId, lockedIndices\)/);

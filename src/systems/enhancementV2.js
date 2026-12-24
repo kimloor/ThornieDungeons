@@ -132,10 +132,14 @@
   }
   // Reroll only changes values, so an option with a single possible value can never change.
   // True when at least one filled, unlocked slot can still produce a different value.
+  // Fixed options are shown greyed out: no Lock, no Reroll, and never counted as locked.
+  function isFixedOption(slot) {
+    return !!slot && OPTION_DEFS[slot.key]?.values.length === 1;
+  }
   function hasRerollableSlot(slots, lockedIndices) {
     const locked = Array.isArray(lockedIndices) ? lockedIndices.map(Number) : null;
     return (Array.isArray(slots) ? slots : []).some((slot, index) =>
-      !!slot && !(locked ? locked.includes(index) : slot.locked) && OPTION_DEFS[slot.key]?.values.length !== 1);
+      !!slot && !(locked ? locked.includes(index) : slot.locked) && !isFixedOption(slot));
   }
   function resolveEnhanceAttempt({ level, successRoll, downgradeRoll, protectionRequested, protectionStones }) {
     const current = Math.max(0, Math.min(ENHANCE_MAX, Math.floor(Number(level) || 0)));
@@ -166,7 +170,7 @@
     isV2Item, enhanceSuccessRate, itemTier, wingFamily, enhanceEconomyMultiplier,
     empowerEconomyMultiplier, enhanceCost, empowerCapacity, empowerOpenCost,
     empowerRerollCost, validEmpowerPool, rollEmpowerOption, rollEmpowerOptionValue, fillEmpowerSlots,
-    rerollEmpowerOptionValue, hasRerollableSlot, resolveEnhanceAttempt,
+    rerollEmpowerOptionValue, isFixedOption, hasRerollableSlot, resolveEnhanceAttempt,
     isValidEmpowerOption
   });
   root.ENHANCEMENT_V2 = api;

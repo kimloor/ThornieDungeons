@@ -3577,6 +3577,8 @@ body > .md-inv2-detail-layer .md-inv2-detail {
 .md-blacksmith-detail-name-text { flex:1 1 auto; min-width:0; }
 .md-blacksmith-info-btn { flex:0 0 auto; width:30px; height:30px; padding:0; border:1px solid rgba(255,209,102,.5); border-radius:50%; background:rgba(4,12,31,.76); color:#ffe098; font-size:17px; line-height:1; cursor:pointer; touch-action:manipulation; }
 .md-blacksmith-detail-rows .md-blacksmith-option.filled { display:flex; align-items:center; gap:8px; }
+.md-blacksmith-detail-rows .md-blacksmith-option.filled.fixed { filter:grayscale(1); opacity:.45; }
+.md-blacksmith-lock.placeholder { visibility:hidden; }
 .md-blacksmith-option-text { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .md-blacksmith-option-range { flex:0 0 auto; color:var(--ink-soft); font-size:9px; font-weight:700; }
 .md-blacksmith-lock { flex:0 0 auto; display:flex; align-items:center; gap:4px; min-height:32px; padding-left:6px; cursor:pointer; }
@@ -8524,7 +8526,8 @@ const INFO_CENTER = {
       version: "1.1.75", date: "2026-12-24", title: "แก้ Reroll ของอุปกรณ์คราฟต์",
       items: [
         "อุปกรณ์ที่คราฟต์มากด Reroll ได้แล้ว",
-        "ถ้า Option ที่ไม่ได้ล็อกเป็นค่าคงที่ทั้งหมด ปุ่ม Reroll จะปิด ไม่เสีย Gold และ Mana Ore"
+        "Option ค่าคงที่แสดงเป็นสีเทา ล็อกและ Reroll ไม่ได้",
+        "ถ้าไม่มี Option ที่ Reroll ได้ ปุ่มจะปิด ไม่เสีย Gold และ Mana Ore"
       ]
     },
     history: [
@@ -11326,10 +11329,14 @@ function rollChestRarity(isEliteBoss, pity = 0) {
   }
   // Reroll only changes values, so an option with a single possible value can never change.
   // True when at least one filled, unlocked slot can still produce a different value.
+  // Fixed options are shown greyed out: no Lock, no Reroll, and never counted as locked.
+  function isFixedOption(slot) {
+    return !!slot && OPTION_DEFS[slot.key]?.values.length === 1;
+  }
   function hasRerollableSlot(slots, lockedIndices) {
     const locked = Array.isArray(lockedIndices) ? lockedIndices.map(Number) : null;
     return (Array.isArray(slots) ? slots : []).some((slot, index) =>
-      !!slot && !(locked ? locked.includes(index) : slot.locked) && OPTION_DEFS[slot.key]?.values.length !== 1);
+      !!slot && !(locked ? locked.includes(index) : slot.locked) && !isFixedOption(slot));
   }
   function resolveEnhanceAttempt({ level, successRoll, downgradeRoll, protectionRequested, protectionStones }) {
     const current = Math.max(0, Math.min(ENHANCE_MAX, Math.floor(Number(level) || 0)));
@@ -11360,7 +11367,7 @@ function rollChestRarity(isEliteBoss, pity = 0) {
     isV2Item, enhanceSuccessRate, itemTier, wingFamily, enhanceEconomyMultiplier,
     empowerEconomyMultiplier, enhanceCost, empowerCapacity, empowerOpenCost,
     empowerRerollCost, validEmpowerPool, rollEmpowerOption, rollEmpowerOptionValue, fillEmpowerSlots,
-    rerollEmpowerOptionValue, hasRerollableSlot, resolveEnhanceAttempt,
+    rerollEmpowerOptionValue, isFixedOption, hasRerollableSlot, resolveEnhanceAttempt,
     isValidEmpowerOption
   });
   root.ENHANCEMENT_V2 = api;
@@ -21504,7 +21511,7 @@ function BlacksmithPage({equipped,inventory,busy,gold,protectionStones,onEnhance
  const forgePresentationTokenRef=useRef(0),animTimerRef=useRef(null),popupTimerRef=useRef(null);
  React.useEffect(()=>()=>{if(popupTimerRef.current)clearTimeout(popupTimerRef.current);if(animTimerRef.current)clearTimeout(animTimerRef.current);},[]);
  React.useEffect(()=>{if(!resultPopup||!resultPopup.autoCloseMs)return undefined;const t=setTimeout(()=>setResultPopup(null),resultPopup.autoCloseMs);return()=>clearTimeout(t);},[resultPopup]);
- const detailTarget=selectedEquippedSlot?equipped[selectedEquippedSlot]:null,slots=detailTarget?.empowerSlots||[],openSlot=slots.some(s=>!s),filled=slots.filter(Boolean),isV2=detailTarget?ENHANCEMENT_V2.isV2Item(detailTarget):false,lockedIdx=isV2?lockedSlots.filter(i=>!!slots[i]):[],locked=isV2?lockedIdx.length:filled.filter(s=>s.locked).length,canReroll=filled.length>0&&locked<filled.length,fixedOnly=isV2&&canReroll&&!ENHANCEMENT_V2.hasRerollableSlot(slots,lockedIdx);
+ const detailTarget=selectedEquippedSlot?equipped[selectedEquippedSlot]:null,slots=detailTarget?.empowerSlots||[],openSlot=slots.some(s=>!s),filled=slots.filter(Boolean),isV2=detailTarget?ENHANCEMENT_V2.isV2Item(detailTarget):false,lockedIdx=isV2?lockedSlots.filter(i=>!!slots[i]&&!ENHANCEMENT_V2.isFixedOption(slots[i])):[],locked=isV2?lockedIdx.length:filled.filter(s=>s.locked).length,canReroll=filled.length>0&&locked<filled.length,fixedOnly=isV2&&canReroll&&!ENHANCEMENT_V2.hasRerollableSlot(slots,lockedIdx);
  const playAnim=ok=>{if(animTimerRef.current)clearTimeout(animTimerRef.current);setAnimState(ok?"success":"fail");animTimerRef.current=setTimeout(()=>setAnimState(null),650);};
  const isResolved=(kind,res)=>!!res&&(!!res.ok||(kind==="enhance"&&!!res.result&&Number.isFinite(Number(res.result.levelAfter))));
  const showResult=(kind,res)=>{if(popupTimerRef.current)clearTimeout(popupTimerRef.current);const x=res?.result,ok=!!res?.ok,label=kind==="enhance"?"REFINE":kind==="empower"?"ENCHANT":kind==="reroll"?"REROLL":"BLACKSMITH";let title,success=ok;if(kind==="enhance"&&x){success=!!x.success;title=x.success?"REFINE สำเร็จ":x.protectionConsumed?"REFINE ล้มเหลว · ใช้ Protection Stone":x.downgraded?"REFINE ล้มเหลว · ลดระดับ":"REFINE ล้มเหลว";}else title=ok?`${label} สำเร็จ`:"ทำรายการไม่ได้";const levels=kind==="enhance"&&x&&Number.isFinite(Number(x.levelAfter))?`+${Number(x.levelBefore)||0} → +${Number(x.levelAfter)||0}`:"";const popup={title,tone:success?"success":"fail",levels,message:res?.message||"",autoCloseMs:isResolved(kind,res)?1000:0};popupTimerRef.current=setTimeout(()=>setResultPopup(popup),isResolved(kind,res)?700:0);};
@@ -21521,7 +21528,7 @@ function BlacksmithPage({equipped,inventory,busy,gold,protectionStones,onEnhance
  const renderPlaceholderOptions=()=>/*#__PURE__*/React.createElement("div",{className:"md-blacksmith-options placeholder","aria-hidden":"true"},[0,1,2,3].map(i=>/*#__PURE__*/React.createElement("div",{key:i,className:"md-blacksmith-option empty"},`✦ ช่อง Option ${i+1}`)));
 
  const toggleLock=async(it,i,v2)=>{if(v2){setLockedSlots(prev=>prev.includes(i)?prev.filter(x=>x!==i):[...prev,i]);return;}if(busy)return;const r=await Promise.resolve(onToggleLock(it.id,i));if(r&&r.ok===false&&r.message)showResult("lock",r);};
- const renderOptions=it=>{const opts=it.empowerSlots||[],next=opts.findIndex(s=>!s),v2=ENHANCEMENT_V2.isV2Item(it);return /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-options"},opts.map((s,i)=>{if(!s)return /*#__PURE__*/React.createElement("div",{key:i,className:"md-blacksmith-option empty"},`ช่อง ${i+1} · ${i===next?"ถัดไป":"ว่าง"}`);const lockedNow=v2?lockedIdx.includes(i):!!s.locked,lockFull=v2&&!lockedNow&&lockedIdx.length>=opts.filter(Boolean).length-1,def=v2?ENHANCEMENT_V2.OPTION_DEFS[s.key]:null,range=def?ENCHANT_DISPLAY.rangeText(s.key):"";return /*#__PURE__*/React.createElement("div",{key:i,className:"md-blacksmith-option filled"}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-option-text"},`${s.icon} `,enchantValueNode(s,it),` ${ENCHANT_DISPLAY.labelOf(s)}`),range&& /*#__PURE__*/React.createElement("small",{className:"md-blacksmith-option-range"},range), /*#__PURE__*/React.createElement("label",{className:`md-blacksmith-lock${lockedNow?" on":""}`,title:lockFull?"ต้องเหลืออย่างน้อย 1 ช่องที่ไม่ล็อก":undefined}, /*#__PURE__*/React.createElement("input",{type:"checkbox",checked:lockedNow,disabled:busy||lockFull,"aria-label":`ล็อก ${s.label}`,onChange:()=>toggleLock(it,i,v2)}), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-lock-icon","aria-hidden":"true"},lockedNow?"🔒":"")));}));};
+ const renderOptions=it=>{const opts=it.empowerSlots||[],next=opts.findIndex(s=>!s),v2=ENHANCEMENT_V2.isV2Item(it);return /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-options"},opts.map((s,i)=>{if(!s)return /*#__PURE__*/React.createElement("div",{key:i,className:"md-blacksmith-option empty"},`ช่อง ${i+1} · ${i===next?"ถัดไป":"ว่าง"}`);const fixed=v2&&ENHANCEMENT_V2.isFixedOption(s),lockedNow=v2?lockedIdx.includes(i):!!s.locked,lockFull=v2&&!lockedNow&&lockedIdx.length>=opts.filter(o=>o&&!ENHANCEMENT_V2.isFixedOption(o)).length-1,def=v2?ENHANCEMENT_V2.OPTION_DEFS[s.key]:null,range=def?ENCHANT_DISPLAY.rangeText(s.key):"";return /*#__PURE__*/React.createElement("div",{key:i,className:`md-blacksmith-option filled${fixed?" fixed":""}`,"aria-disabled":fixed||undefined}, /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-option-text"},`${s.icon} `,enchantValueNode(s,it),` ${ENCHANT_DISPLAY.labelOf(s)}`),range&& /*#__PURE__*/React.createElement("small",{className:"md-blacksmith-option-range"},range),fixed? /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-lock placeholder","aria-hidden":"true"}): /*#__PURE__*/React.createElement("label",{className:`md-blacksmith-lock${lockedNow?" on":""}`,title:lockFull?"ต้องเหลืออย่างน้อย 1 ช่องที่ไม่ล็อก":undefined}, /*#__PURE__*/React.createElement("input",{type:"checkbox",checked:lockedNow,disabled:busy||lockFull,"aria-label":`ล็อก ${s.label}`,onChange:()=>toggleLock(it,i,v2)}), /*#__PURE__*/React.createElement("span",{className:"md-blacksmith-lock-icon","aria-hidden":"true"},lockedNow?"🔒":"")));}));};
  const renderOddsRow=(key,tag)=>{const def=ENHANCEMENT_V2.OPTION_DEFS[key];return /*#__PURE__*/React.createElement("div",{key:tag+key,className:"md-blacksmith-odds-row"}, /*#__PURE__*/React.createElement("strong",null,`${def.icon} ${def.label}`), /*#__PURE__*/React.createElement("span",null,def.values.length>1?def.values.flatMap((v,n)=>[n?" · ":null,/*#__PURE__*/React.createElement("span",{key:n},enchantValueNode({key,value:v}),` (${def.weights[n]}%)`)]):enchantValueNode({key,value:def.values[0]})));};
  const renderOptionInfo=it=>{const pool=ENHANCEMENT_V2.validEmpowerPool(it.type),cur=[...new Set((it.empowerSlots||[]).filter(Boolean).map(s=>s.key))].filter(k=>ENHANCEMENT_V2.OPTION_DEFS[k]);return /*#__PURE__*/React.createElement("div",{className:"md-blacksmith-info-body"}, /*#__PURE__*/React.createElement("h4",null,"Reroll"), /*#__PURE__*/React.createElement("p",null,"เปลี่ยนเฉพาะค่าของออปชันที่ไม่ได้ล็อก ชนิดออปชันยังคงเดิม"),cur.length?cur.map(k=>renderOddsRow(k,"r")): /*#__PURE__*/React.createElement("p",{className:"md-blacksmith-info-empty"},"ยังไม่มีออปชัน"), /*#__PURE__*/React.createElement("h4",null,"Enchant (เปิดช่องใหม่)"), /*#__PURE__*/React.createElement("p",null,`สุ่มชนิดออปชันได้ ${pool.length} แบบ โอกาสเท่ากันทุกชนิด`),pool.map(k=>renderOddsRow(k,"e")));};
  return /*#__PURE__*/React.createElement("main",{className:"md-blacksmith-page"},

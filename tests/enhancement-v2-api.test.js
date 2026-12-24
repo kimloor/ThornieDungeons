@@ -967,3 +967,22 @@ test("Reroll rejects fixed-value options without spending, and accepts a 75-char
   assert.match(app, /return `w3:\$\{action\}:\$\{suffix\}`;/);
   assert.ok(`w3:empower_reroll:${"x".repeat(36)}`.length <= 128);
 });
+
+test("Fixed options are never counted as locked or rerolled", async () => {
+  const context = await setup();
+  seedV2(context.db, context.playerId, context.characterId);
+  context.setRolls([0, 0, .21, .99, .5, .5]);
+  for (const id of ["open-a", "open-b", "open-c"]) await mutate(context, id, { type: "empower_open" });
+  const row = context.db.raw.prepare("SELECT item_id, extra_json FROM items WHERE json_extract(extra_json, '$.itemModelVersion') = 2").get();
+  const extra = JSON.parse(row.extra_json);
+  extra.empowerSlots[0] = { key: "str", label: "STR", value: 1, locked: false };
+  extra.empowerSlots[1] = { key: "atkPct", label: "ATK", value: 4, locked: false };
+  extra.empowerSlots[2] = { key: "dex", label: "DEX", value: 1, locked: false };
+  context.db.raw.prepare("UPDATE items SET extra_json = ? WHERE item_id = ?").run(JSON.stringify(extra), row.item_id);
+  context.setRolls([.99]);
+  const result = await mutate(context, "fixed-lock", { type: "empower_reroll", lockedIndices: [0] });
+  assert.equal(result.body.ok, true);
+  assert.equal(result.body.mutation.lockedCount, 0);
+  assert.equal(result.body.mutation.cost.gold, 70);
+  assert.deepEqual(state(context).extra.empowerSlots.map(slot => slot && slot.value).slice(0, 3), [1, 8, 1]);
+});

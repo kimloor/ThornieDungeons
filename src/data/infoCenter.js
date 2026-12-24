@@ -122,7 +122,8 @@ const INFO_CENTER = {
       version: "1.1.75", date: "2026-12-24", title: "แก้ Reroll ของอุปกรณ์คราฟต์",
       items: [
         "อุปกรณ์ที่คราฟต์มากด Reroll ได้แล้ว",
-        "ถ้า Option ที่ไม่ได้ล็อกเป็นค่าคงที่ทั้งหมด ปุ่ม Reroll จะปิด ไม่เสีย Gold และ Mana Ore"
+        "Option ค่าคงที่แสดงเป็นสีเทา ล็อกและ Reroll ไม่ได้",
+        "ถ้าไม่มี Option ที่ Reroll ได้ ปุ่มจะปิด ไม่เสีย Gold และ Mana Ore"
       ]
     },
     history: [

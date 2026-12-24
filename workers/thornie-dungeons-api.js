@@ -3669,7 +3669,7 @@ async function handleMutateV2Blacksmith(db, id, session, characterId, itemId, mu
       nextSlots = nextSlots.map((slot, index) => slot ? { ...slot, locked: lockedIndexSet.has(index) } : slot);
     }
     const filledCount = nextSlots.filter(Boolean).length;
-    const lockedCount = nextSlots.filter(slot => slot?.locked).length;
+    const lockedCount = nextSlots.filter(slot => slot?.locked && !ENHANCEMENT_V2_RULES.isFixedOption(slot)).length;
     const cost = ENHANCEMENT_V2_RULES.empowerRerollCost(item, filledCount, lockedCount);
     if (!cost) return json({ error: filledCount && lockedCount >= filledCount ? "all_empower_slots_locked" : "invalid_reroll" }, 400);
     // Reject before any Gold or Mana Ore is spent when nothing could change.
