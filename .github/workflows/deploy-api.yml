@@ -7,6 +7,12 @@ on:
     paths:
       - "workers/thornie-dungeons-api.js"
       - "workers/thornie-dungeons-api-entry.js"
+      - "workers/modules/**"
+      # Browser/Worker shared rules bundled into the API Worker (see tests/deploy-api-paths.test.js).
+      - "src/systems/enhancementV2.js"
+      - "src/systems/rewardV2.js"
+      - "src/systems/mythicV2.js"
+      - "src/systems/dungeonV2.js"
       - "wrangler.api.template.jsonc"
       - ".github/workflows/deploy-api.yml"
       - "migrations/auto/*.sql"

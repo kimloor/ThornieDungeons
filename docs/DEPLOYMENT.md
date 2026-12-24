@@ -39,6 +39,8 @@ Workflow:
 
 When `workers/thornie-dungeons-api.js` is changed on `main`, GitHub Actions deploys the API Worker automatically with Wrangler.
 
+The same deploy also runs for the other files bundled into the Worker: the entry file, `workers/modules/**`, and the shared rules the Worker imports from `src/systems/` (`enhancementV2.js`, `rewardV2.js`, `mythicV2.js`, `dungeonV2.js`). When the Worker starts importing another file, add it to the `paths` list in `deploy-api.yml`; `tests/deploy-api-paths.test.js` fails otherwise.
+
 The workflow uses `--keep-vars` so existing Cloudflare Dashboard variables/secrets are preserved during deployment.
 
 The Worker expects its D1 binding as:
