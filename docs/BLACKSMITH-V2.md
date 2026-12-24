@@ -180,3 +180,10 @@ Owner report on Ver 1.1.73: the hammer did not move and the popup of a failed Re
 - **Failed roll = resolved outcome:** the client returns `{ ok:false, result, message }` for a failed Refine roll (and for protection/downgrade). The 1s auto-close, the 0.7s popup delay and the minimum hammer time checked `ok` only. A shared `isResolved(kind, res)` now treats `ok` **or** a Refine result with `levelAfter` as resolved; rejections (`{ ok:false, message }` with no result: not enough Gold/materials, server error, busy, no response) still stay until confirmed.
 - **Reduced motion:** with the OS setting "Reduce Motion" on, the hammer was frozen. It now keeps a small, slow swing (no sparks, no camera shake).
 - Verification timeline (real page, simulated latency 1.5s): hammer moving from ~0.1s; failed/successful outcome popup appears and closes ~1s later; rejected request popup stays.
+
+## 19. Fix: Reroll on crafted gear, fixed-value options — Ver 1.1.75 (2026-12-24)
+
+- **Cause:** the client built `requestId` as `w3:<action>:<itemId>:<uuid>`. Crafted item ids are 75 characters, so a Reroll id was 130 and the Worker (limit 128) answered `missing_request_id`. The id is now `w3:<action>:<uuid>`; the Worker limit is unchanged.
+- **Owner rule:** Reroll is blocked when every filled, unlocked slot has a single possible value (STR/VIT/AGI/DEX/LUK). The button is disabled and the Worker answers `400 no_rerollable_option` before spending anything. One rollable unlocked slot allows the Reroll at the unchanged price. Shared check: `hasRerollableSlot`.
+- **Fixed-value rows (Owner rule):** greyed out, no Lock checkbox, never rerolled, and not counted in `lockedCount` (no lock surcharge). At least one rollable slot must stay unlocked. They still count in `filledCount`, so the base price is unchanged.
+- **Verification:** automated tests in `tests/enhancement-v2-api.test.js`; production check pending.

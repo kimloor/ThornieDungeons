@@ -119,6 +119,15 @@ const INFO_CENTER = {
   // Newest first. Ranges group closely related patch versions. Versions before 1.0.7 have no verifiable record.
   announcements: {
     latest: {
+      version: "1.1.75", date: "2026-12-24", title: "แก้ Reroll ของอุปกรณ์คราฟต์",
+      items: [
+        "อุปกรณ์ที่คราฟต์มากด Reroll ได้แล้ว",
+        "Option ค่าคงที่แสดงเป็นสีเทา ล็อกและ Reroll ไม่ได้",
+        "ถ้าไม่มี Option ที่ Reroll ได้ ปุ่มจะปิด ไม่เสีย Gold และ Mana Ore"
+      ]
+    },
+    history: [
+      {
       version: "1.1.74", date: "2026-11-24", title: "แก้ค้อน Blacksmith และ pop-up ผลตีบวกล้มเหลว",
       items: [
         "แก้ตำแหน่งโรงตีเหล็กที่เพี้ยน (ทั่งลอยขึ้นด้านบน) ทำให้ค้อนตีบนไอเท็มและทั่งได้ถูกต้อง",
@@ -126,7 +135,6 @@ const INFO_CENTER = {
         "ถ้าเปิด \"ลดการเคลื่อนไหว\" ในเครื่อง ค้อนยังแกว่งเบา ๆ ระหว่างรอผล (ไม่มีประกายและไม่สั่น)"
       ]
     },
-    history: [
       { version: "1.1.73", date: "2026-11-24", title: "Blacksmith: ค้อนตีระหว่างรอ และ pop-up ปิดเอง",
         items: ["ตอนกด Refine / Enchant / Reroll ค้อนจะตีทันทีระหว่างรอผลจาก server แล้วจึงแสดงผลสำเร็จหรือล้มเหลว", "pop-up ผลลัพธ์ปิดเองใน 1 วินาที (ทั้งสำเร็จและล้มเหลวตามผลสุ่ม) แตะเพื่อปิดทันทีได้", "ถ้าทรัพยากรไม่พอหรือ server ไม่ตอบสนอง pop-up จะค้างไว้จนกว่าจะกดตกลง"] },
       { version: "1.1.72", date: "2026-11-24", title: "ไฮไลต์ค่า Enchant: สูงสุดสีฟ้า ต่ำสุดสีส้ม",

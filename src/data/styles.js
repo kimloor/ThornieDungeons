@@ -69,7 +69,7 @@ const STYLE = `
 .md-root * { box-sizing: border-box; }
 /* Visible build badge: bump patch version for each user-visible runtime fix. */
 body::after {
-  content: "Ver 1.1.74";
+  content: "Ver 1.1.75";
   position: fixed;
   top: calc(4px + var(--safe-top-eff));
   left: 50%;
@@ -3439,6 +3439,8 @@ body > .md-inv2-detail-layer .md-inv2-detail {
 .md-blacksmith-detail-name-text { flex:1 1 auto; min-width:0; }
 .md-blacksmith-info-btn { flex:0 0 auto; width:30px; height:30px; padding:0; border:1px solid rgba(255,209,102,.5); border-radius:50%; background:rgba(4,12,31,.76); color:#ffe098; font-size:17px; line-height:1; cursor:pointer; touch-action:manipulation; }
 .md-blacksmith-detail-rows .md-blacksmith-option.filled { display:flex; align-items:center; gap:8px; }
+.md-blacksmith-detail-rows .md-blacksmith-option.filled.fixed { filter:grayscale(1); opacity:.45; }
+.md-blacksmith-lock.placeholder { visibility:hidden; }
 .md-blacksmith-option-text { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .md-blacksmith-option-range { flex:0 0 auto; color:var(--ink-soft); font-size:9px; font-weight:700; }
 .md-blacksmith-lock { flex:0 0 auto; display:flex; align-items:center; gap:4px; min-height:32px; padding-left:6px; cursor:pointer; }
