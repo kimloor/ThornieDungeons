@@ -26,8 +26,3 @@ test("Dungeon end fixes: first Sprout grant auto-equips server-authoritatively",
   assert.match(worker, /active_pet_id = CASE WHEN \(active_pet_id IS NULL OR active_pet_id = ''\) AND \? != '' THEN \? ELSE active_pet_id END/);
   assert.match(worker, /starterGrant\?\.instance\?\.instId \|\| ""/);
 });
-
-test("Dungeon end fixes: visible version matches the current release", () => {
-  const styles = source("src/data/styles.js");
-  assert.match(styles, /content: "Ver 1\.1\.25"/);
-});

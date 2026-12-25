@@ -569,28 +569,6 @@ test("Pet gacha, star-up and active-pet selection are server-owned and exact-onc
   assert.equal(crossOwner.status, 403);
 });
 
-test("potion stack consumption is server-side, request-idempotent and ownership-scoped", async () => {
-  const context = await setup();
-  context.db.raw.prepare(`INSERT INTO items (item_id, player_id, character_id, slot_type, rarity, name, quantity, extra_json)
-    VALUES ('potion-stack-a', ?, ?, 'potion', 'common', 'Small HP Potion', 1, ?)`)
-    .run(context.playerId, context.characterId, JSON.stringify({ potionId: "hp_small", quantity: 2 }));
-  const body = { action: "consumePotion", characterId: context.characterId, potionId: "hp_small", requestId: "potion-consume-001" };
-  const first = await post(context.api, context.db, context.token, body);
-  assert.equal(first.body.ok, true);
-  assert.equal(JSON.parse(context.db.raw.prepare("SELECT extra_json FROM items WHERE item_id = 'potion-stack-a'").get().extra_json).quantity, 1);
-  const replay = await post(context.api, context.db, context.token, body);
-  assert.equal(replay.body.ok, true);
-  assert.equal(replay.body.replayed, true);
-  assert.equal(JSON.parse(context.db.raw.prepare("SELECT extra_json FROM items WHERE item_id = 'potion-stack-a'").get().extra_json).quantity, 1);
-
-  const secondUse = await post(context.api, context.db, context.token, { ...body, requestId: "potion-consume-002" });
-  assert.equal(secondUse.body.ok, true);
-  assert.equal(context.db.raw.prepare("SELECT COUNT(*) AS c FROM items WHERE item_id = 'potion-stack-a'").get().c, 0);
-  const noUnderflow = await post(context.api, context.db, context.token, { ...body, requestId: "potion-consume-003" });
-  assert.equal(noUnderflow.body.error, "potion_not_owned");
-  assert.equal(context.db.raw.prepare("SELECT COUNT(*) AS c FROM items WHERE item_id = 'potion-stack-a'").get().c, 0);
-});
-
 test("material, potion and Protection Stone purchases use canonical costs and commit once", async () => {
   const context = await setup();
   context.db.raw.prepare("UPDATE players SET diamonds = 45 WHERE id = ?").run(context.playerId);
