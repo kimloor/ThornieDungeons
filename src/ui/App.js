@@ -2559,7 +2559,7 @@ function ThornieDungeons() {
   async function refreshShopStock(force) {
     const characterId = save.characterId;
     const send = force ? cloudRefreshCharacterShopStock : cloudGetCharacterShopStock;
-    // The manager owns the full-screen overlay here (one token per intent, not per retry).
+    // Inline refresh state: the shop button shows progress and buying is blocked meanwhile.
     const result = await OPERATIONS.run({
       key: "shop.refresh", group: "shop", characterId, ui: "inline", label: "กำลังรีเฟรชร้านค้า…",
       action: force ? "refreshCharacterShopStock" : "getCharacterShopStock", conflict: "reject"

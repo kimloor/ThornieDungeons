@@ -88,7 +88,7 @@ test("a complete Skeleton set resolves all seven ordered layers without fallback
 
 test("Inventory preview preserves revised Skeleton idle URLs through the asset resolver", () => {
   const { context } = runtimeContext();
-  for (const file of ["src/assets/loader.js", "src/phaser/assets/AssetResolver.js", "src/phaser/presentation/EventBridge.js", "src/phaser/assets/TextureRegistry.js"]) {
+  for (const file of ["src/assets/loader.js", "src/phaser/assets/AssetResolver.js", "src/phaser/presentation/EnhancementAura.js", "src/phaser/presentation/EventBridge.js", "src/phaser/assets/TextureRegistry.js"]) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, file), "utf8"), context);
   }
   const snapshot = vm.runInContext(`buildHeroPreviewSnapshot({equipped:{
@@ -114,7 +114,7 @@ test("Inventory preview preserves revised Skeleton idle URLs through the asset r
 
 test("mixed Inventory pants use revised Leather/Azure URLs and retain the hand-only crop", () => {
   const { context } = runtimeContext();
-  for (const file of ["src/assets/loader.js", "src/phaser/assets/AssetResolver.js", "src/phaser/presentation/EventBridge.js", "src/phaser/assets/TextureRegistry.js"]) {
+  for (const file of ["src/assets/loader.js", "src/phaser/assets/AssetResolver.js", "src/phaser/presentation/EnhancementAura.js", "src/phaser/presentation/EventBridge.js", "src/phaser/assets/TextureRegistry.js"]) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, file), "utf8"), context);
   }
   for (const boots of [{gearTier:1}, {setId:"azure"}]) {
@@ -136,7 +136,7 @@ test("mixed Inventory pants use revised Leather/Azure URLs and retain the hand-o
 
 test("Owner mixed Azure boots / Skeleton chest and gloves include the missing upper pants", () => {
   const {context}=runtimeContext();
-  for(const file of ["src/assets/loader.js","src/phaser/assets/AssetResolver.js","src/phaser/presentation/EventBridge.js"]){
+  for(const file of ["src/assets/loader.js","src/phaser/assets/AssetResolver.js","src/phaser/presentation/EnhancementAura.js", "src/phaser/presentation/EventBridge.js"]){
     vm.runInContext(fs.readFileSync(path.join(ROOT,file),"utf8"),context);
   }
   const snapshot=vm.runInContext('buildHeroPreviewSnapshot({equipped:{helmet:{setId:"azure"},chest:{setId:"skeleton"},gloves:{setId:"skeleton"},boots:{setId:"azure"},weapon:{gearTier:1}}})',context);

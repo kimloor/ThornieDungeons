@@ -383,9 +383,9 @@ test("Global Loading V4: mailbox delete, arena opponent refresh, shop refresh an
   // all three mailbox delete paths (single, selected, all claimed)
   assert.equal((comp.match(/OPERATIONS\.run\(\{ key: "mailbox\.delete", group: "mailbox", characterId, ui: "overlay", label: "กำลังลบจดหมาย…", conflict: "reject" \}/g) || []).length, 3);
   assert.match(comp, /GLOBAL_LOADING\.run\(\{ key: "arena\.refresh", label: "กำลังรีเฟรชคู่ต่อสู้…" \}, \(\) => cloudRefreshArenaV2Opponents/);
-  // shop: full-screen overlay (blocks every buy path) plus a defensive guard inside the sheet
-  // PR-A: the operation manager owns the shop overlay (one token per intent); the component no longer opens its own
-  assert.match(app, /key: "shop\.refresh", group: "shop", characterId, ui: "overlay"/);
+  // shop: inline refresh state on the button (v1.1.28); the guard inside the sheet blocks buying meanwhile
+  // the component never opens its own overlay for shop refresh
+  assert.match(app, /key: "shop\.refresh", group: "shop", characterId, ui: "inline"/);
   assert.doesNotMatch(comp, /GLOBAL_LOADING\.run\(\{key:"shop\.refresh"/);
   assert.match(comp, /const guardBuy=\(canAfford,action\)=>\{if\(disabled\|\|refreshing\)return;/);
   // PR-A: gacha overlay is owned by the operation manager

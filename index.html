@@ -13,7 +13,7 @@ Run `node build.js` after source changes. index.html is the single generated app
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="application-version" content="1.1.76" />
+<meta name="application-version" content="1.1.77" />
 <title>ThornieDungeons</title>
 <meta name="theme-color" content="#1B1233" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -207,7 +207,7 @@ const STYLE = `
 .md-root * { box-sizing: border-box; }
 /* Visible build badge: bump patch version for each user-visible runtime fix. */
 body::after {
-  content: "Ver 1.1.76";
+  content: "Ver 1.1.77";
   position: fixed;
   top: calc(4px + var(--safe-top-eff));
   left: 50%;
@@ -3319,7 +3319,7 @@ body > .md-inv2-detail-layer {
   --violet:#8B6AE8;
   color:var(--ink);
   font-family:'Baloo 2',sans-serif;
-  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-top: var(--safe-top-eff);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -5671,6 +5671,26 @@ const ERROR_KIND_BY_CODE = Object.freeze({
   admin_session_required: "admin",
   admin_session_revoked: "admin",
   // fatal (10)
+  // battle authority + QA test-account provisioner
+  battle_action_in_progress: "conflict",
+  battle_settlement_pending: "conflict",
+  potion_request_reused: "conflict",
+  test_id_already_exists: "conflict",
+  accounts_required: "validation",
+  batch_limit_exceeded: "validation",
+  character_count_out_of_range: "validation",
+  duplicate_character_name: "validation",
+  duplicate_test_id: "validation",
+  invalid_account_entry: "validation",
+  invalid_batch_id: "validation",
+  invalid_character_name: "validation",
+  invalid_test_id: "validation",
+  staging_confirmation_required: "validation",
+  battle_authority_initialization_failed: "fatal",
+  battle_authority_state_invalid: "fatal",
+  battle_carry_source_invalid: "fatal",
+  provisioner_disabled: "fatal",
+  unauthorized: "admin",
   arena_action_replay_corrupt: "fatal",
   character_progress_requires_authoritative_operation: "fatal",
   cors_origin_not_allowed: "fatal",
@@ -8523,12 +8543,18 @@ const INFO_CENTER = {
   // Newest first. Ranges group closely related patch versions. Versions before 1.0.7 have no verifiable record.
   announcements: {
     latest: {
+      version: "1.1.77", date: "2026-12-25", title: "ปรับตำแหน่งหน้าต่างเทียบไอเทม",
+      items: [
+        "หน้าต่างเทียบไอเทมในกระเป๋าเว้นขอบบนให้พ้นแถบสถานะบน iOS เมื่อเปิดแบบติดตั้งเป็นแอป"
+      ]
+    },
+    history: [
+      {
       version: "1.1.76", date: "2026-12-24", title: "Reroll ได้ค่าใหม่ทุกครั้ง",
       items: [
         "Reroll แล้ว Option ที่ไม่ได้ล็อกจะได้ค่าที่ต่างจากเดิมเสมอ อาจสูงขึ้นหรือต่ำลง"
       ]
     },
-    history: [
       {
       version: "1.1.75", date: "2026-12-24", title: "แก้ Reroll ของอุปกรณ์คราฟต์",
       items: [
@@ -20761,7 +20787,7 @@ function ThornieDungeons() {
   async function refreshShopStock(force) {
     const characterId = save.characterId;
     const send = force ? cloudRefreshCharacterShopStock : cloudGetCharacterShopStock;
-    // The manager owns the full-screen overlay here (one token per intent, not per retry).
+    // Inline refresh state: the shop button shows progress and buying is blocked meanwhile.
     const result = await OPERATIONS.run({
       key: "shop.refresh", group: "shop", characterId, ui: "inline", label: "กำลังรีเฟรชร้านค้า…",
       action: force ? "refreshCharacterShopStock" : "getCharacterShopStock", conflict: "reject"
