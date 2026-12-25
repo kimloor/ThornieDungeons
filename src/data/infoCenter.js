@@ -119,12 +119,18 @@ const INFO_CENTER = {
   // Newest first. Ranges group closely related patch versions. Versions before 1.0.7 have no verifiable record.
   announcements: {
     latest: {
+      version: "1.1.77", date: "2026-12-25", title: "ปรับตำแหน่งหน้าต่างเทียบไอเทม",
+      items: [
+        "หน้าต่างเทียบไอเทมในกระเป๋าเว้นขอบบนให้พ้นแถบสถานะบน iOS เมื่อเปิดแบบติดตั้งเป็นแอป"
+      ]
+    },
+    history: [
+      {
       version: "1.1.76", date: "2026-12-24", title: "Reroll ได้ค่าใหม่ทุกครั้ง",
       items: [
         "Reroll แล้ว Option ที่ไม่ได้ล็อกจะได้ค่าที่ต่างจากเดิมเสมอ อาจสูงขึ้นหรือต่ำลง"
       ]
     },
-    history: [
       {
       version: "1.1.75", date: "2026-12-24", title: "แก้ Reroll ของอุปกรณ์คราฟต์",
       items: [

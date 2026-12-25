@@ -69,7 +69,7 @@ const STYLE = `
 .md-root * { box-sizing: border-box; }
 /* Visible build badge: bump patch version for each user-visible runtime fix. */
 body::after {
-  content: "Ver 1.1.76";
+  content: "Ver 1.1.77";
   position: fixed;
   top: calc(4px + var(--safe-top-eff));
   left: 50%;
@@ -3181,7 +3181,7 @@ body > .md-inv2-detail-layer {
   --violet:#8B6AE8;
   color:var(--ink);
   font-family:'Baloo 2',sans-serif;
-  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-top: var(--safe-top-eff);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);

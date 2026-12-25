@@ -59,7 +59,7 @@ test("shared Phaser host exposes terminal queue and drain without gameplay autho
 test("W7A terminal action does not clear presentation synchronously and reset occurs only on exit", () => {
   const driveStart = app.indexOf("function driveCoreBattle");
   const driveBody = app.slice(driveStart, app.indexOf("function consumeBattlePotion", driveStart));
-  const terminalCall = driveBody.indexOf('if (next.result) { finishCoreBattle(next, { actorKind: actor.kind }); return; }');
+  const terminalCall = driveBody.indexOf('if (next.result) { finishCoreBattle(next, { actorKind: actor.kind, skip: heroCommand?.type === "skip_battle" }); return; }');
   assert.ok(terminalCall >= 0);
   const terminalBranch = driveBody.slice(terminalCall, terminalCall + 180);
   assert.equal(terminalBranch.includes('setHeroAnim("");'), false);
